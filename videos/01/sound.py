@@ -15,7 +15,7 @@ import sfx_gen as S  # noqa: E402
 
 SR = dsp.SR
 VO = json.load(open(os.path.join(ROOT, "src/v01/vo.json")))
-END_CARD = 3.2
+END_CARD = 9.2
 TOTAL = VO["total"] + END_CARD
 OUT = os.path.join(ROOT, "public/v01")
 os.makedirs(os.path.join(OUT, "sfx"), exist_ok=True)
@@ -241,6 +241,9 @@ for n in [74, 77, 76, 74, None, 72, 74]:
     if n is not None and t < TOTAL - 0.6:
         dsp.place(mus, dsp.pan(I.musicbox(m2f(n), vel=0.15, r=dsp.rng(int(t * 37)), dur=2.4), -0.1), t)
     t += 0.45
+# over the real footage: the ney lament once more, and a last low hit as her portrait appears
+ney(VO["total"] + 3.4, [62, 63, 65, 63, 62, None, 60, 58, 57], 0.6, vel=0.1)
+boom(VO["total"] + 6.0, 0.6)
 
 # a soft sub tick under every cut that has no hit of its own
 HITS = [0.02, cut[1], W(1, "شال"), W(6, "داد"), W(6, "آمریکاییه"), W(6, "آتیش"), fall, c11[0], stones_at, face, scarves - 0.2, firecut, W(14, "پدرش"), W(15, "نزده"), W(16, "کجا"), W(17, "جمله", 1)]

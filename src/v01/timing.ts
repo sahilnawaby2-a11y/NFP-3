@@ -10,7 +10,7 @@ export const WORDS = (vo as { words: Word[] }).words;
 export const SEGS = (vo as { segs: { n: number; start: number; end: number }[] }).segs;
 export const CAPS = caps as { words: { w: string; kw: boolean; s: number; e: number }[]; s: number; e: number; line: number }[];
 
-export const END_CARD = 3.2; // seconds of memorial card after the last word
+export const END_CARD = 9.2; // seconds of real footage (public/v01/real-end.mp4) after the last word
 export const VO_END = (vo as { total: number }).total;
 export const TOTAL_SEC = VO_END + END_CARD;
 export const TOTAL_FRAMES = Math.ceil(TOTAL_SEC * FPS);

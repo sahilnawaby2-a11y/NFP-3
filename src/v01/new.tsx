@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, random, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, random, staticFile, useCurrentFrame } from "remotion";
 import { FONT_NUM, FONT_TEXT } from "../fonts";
 import { Body, Head, ManSil, OL } from "./chars";
 import { Fire, Scarf, Sky } from "./sets";
@@ -344,7 +344,7 @@ export const TopFire: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 /** end card with her real portrait (left half of the photo) */
-export const EndCardReal: React.FC<{ dur: number }> = ({ dur }) => {
+export const EndCardPhoto: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const a = k(f, 2, 26);
   const b = k(f, 20, 44);
@@ -374,3 +374,40 @@ export const EndCardReal: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 export const _fps = FPS;
+
+/** ending: the real footage (letterboxed 1080×1440 at y 240), a blurred copy fills the bars; «real scenes» tag + her name */
+export const EndReal: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const vid = staticFile("v01/real-end.mp4");
+  const inA = k(f, 0, 8);
+  const tag = k(f, 4, 14);
+  const a = k(f, 20, 40);
+  const b = k(f, 34, 54);
+  const out = k(f, dur - 10, dur);
+  const dot = 0.5 + 0.5 * Math.sin(f / 3);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <OffthreadVideo src={vid} muted style={{ position: "absolute", left: -180, top: -320, width: 1440, height: 2560, filter: "blur(36px) brightness(0.35) grayscale(0.4)" }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ opacity: inA, clipPath: "inset(242px 0 242px 0)" }}>
+        <OffthreadVideo src={vid} muted style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} />
+      </AbsoluteFill>
+      {/* soft dark ramps so the texts read */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 74%, rgba(0,0,0,0.85) 90%)" }} />
+      <Grain o={0.12} />
+      {/* real-scenes tag, top right */}
+      <div style={{ position: "absolute", top: 120, right: 60, direction: "rtl", fontFamily: FONT_TEXT, fontSize: 40, color: "#fff", opacity: tag, display: "flex", alignItems: "center", gap: 16, background: "rgba(0,0,0,0.55)", padding: "10px 24px", borderRadius: 10, borderRight: "6px solid #e5262d" }}>
+        <span style={{ width: 18, height: 18, borderRadius: 9, background: "#e5262d", opacity: dot, display: "inline-block" }} />
+        صحنه‌های واقعی
+      </div>
+      {/* name + date in the bottom bar */}
+      <div style={{ position: "absolute", top: 1660, width: W, textAlign: "center", direction: "rtl", fontFamily: FONT_TEXT, color: "#efe9df", textShadow: "0 0 18px #000, 0 2px 6px #000" }}>
+        <div style={{ opacity: a, fontSize: 80, transform: `translateY(${(1 - a) * 14}px)` }}>فرخنده ملک‌زاده</div>
+        <div style={{ opacity: b, fontSize: 42, marginTop: 10, color: "#c9c2b6" }}>۲۸ اسفند ۱۳۹۳ · کابل</div>
+        <div style={{ opacity: b, width: 120, height: 4, background: "#e5262d", margin: "26px auto 0" }} />
+      </div>
+      <AbsoluteFill style={{ background: "#000", opacity: out }} />
+    </AbsoluteFill>
+  );
+};

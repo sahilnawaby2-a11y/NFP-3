@@ -5,7 +5,7 @@ import { Body, Coffin, Head, ManSil, OL, Police, WomanFig } from "./chars";
 import { Cam, Captions, Dip, Fog, Motes, Stage, Vignette, k, lerp } from "./fx";
 import { Fire, KabulHills, PhoneFrame, RiverBed, Scales, Scarf, Shrine, Sky, Tawiz, Txt } from "./sets";
 import { FPS, H, TOTAL_FRAMES, VO_END, W, cf, wf } from "./timing";
-import { EndCardReal, HurtFace, NobodyStopped, RealIntro, Scarves, TopFire, TopStoning } from "./new";
+import { EndReal, HurtFace, NobodyStopped, RealIntro, Scarves, TopFire, TopStoning } from "./new";
 
 const pre = 2; // cut 2 frames before the caption/beat
 const C = (line: number, kk = 0) => cf(line, kk) - pre;
@@ -940,7 +940,7 @@ export const SHOTS: Shot[] = [
     ),
   },
   { from: C(17, 0), el: (d) => <S14 dur={d} /> },
-  { from: END, el: (d) => <EndCardReal dur={d} /> },
+  { from: END, el: (d) => <EndReal dur={d} /> },
 ];
 
 export const V01: React.FC<{ silent?: boolean }> = ({ silent }) => (
