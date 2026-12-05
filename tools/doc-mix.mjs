@@ -18,6 +18,8 @@
 //   effects ≈ −39 LUFS sat well in the reference.
 import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
+// ffmpeg 7 reads a filter graph from a file with "-/filter_complex"; ffmpeg 6 (Ubuntu 24.04) needs "-filter_complex_script"
+const ffmpegMajor = () => +(String(execFileSync("ffmpeg", ["-version"])).match(/ffmpeg version n?(\d+)/)?.[1] ?? 7);
 
 const [cfgPath, out] = process.argv.slice(2);
 if (!out) throw new Error("usage: node tools/doc-mix.mjs <audio.json> <out.wav> [--stems] [--no-norm]");
@@ -103,7 +105,7 @@ const outs = stems ? ["o1", "o2", "o3"].flatMap((o) => ["-map", `[${o}]`, "-ar",
 // the graph goes through a file (ffmpeg 7+: -/filter_complex <file>) — long plans overflow the command line otherwise
 const graph = out.replace(/\.wav$/, ".graph.txt");
 fs.writeFileSync(graph, parts.join(";\n"));
-execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", ...inputs.flatMap((f) => ["-i", f]), "-/filter_complex", graph, ...outs], { stdio: "inherit" });
+execFileSync("ffmpeg", ["-nostdin", "-v", "error", "-y", ...inputs.flatMap((f) => ["-i", f]), ...(ffmpegMajor() >= 7 ? ["-/filter_complex", graph] : ["-filter_complex_script", graph]), ...outs], { stdio: "inherit" });
 fs.rmSync(graph, { force: true });
 console.log(`mixed: ${MUSIC.length} music · ${SFX.length} effects · ${BEDS.length} beds → ${out}`);
 

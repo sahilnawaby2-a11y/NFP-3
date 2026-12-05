@@ -1,0 +1,87 @@
+{
+ "vo": "public/v01/vo.wav",
+ "voJson": "src/v01/vo.json",
+ "music": [
+  [
+   "public/v01/music-duck.wav",
+   "0",
+   0.01,
+   "end+3.2",
+   0.5
+  ]
+ ],
+ "beds": [
+  [
+   "public/v01/sfx/fire.wav",
+   "0",
+   "S:2",
+   0.22
+  ],
+  [
+   "public/v01/sfx/crowd.wav",
+   "S:7+1.4",
+   "S:10+0.6",
+   0.2
+  ],
+  [
+   "public/v01/sfx/wind.wav",
+   "S:10",
+   "S:12",
+   0.16
+  ]
+ ],
+ "sfx": [
+  [
+   "public/v01/sfx/whoosh.wav",
+   "W:1:شال",
+   0.4,
+   0.45
+  ],
+  [
+   "public/v01/sfx/stick.wav",
+   "W:9:چوب",
+   0.35,
+   0.0
+  ],
+  [
+   "public/v01/sfx/stick.wav",
+   "W:9:زدن+0.3",
+   0.3,
+   0.0
+  ],
+  [
+   "public/v01/sfx/thud.wav",
+   "W:9:افتاد",
+   0.45,
+   0.0
+  ],
+  [
+   "public/v01/sfx/car.wav",
+   "W:10:ماشین+0.4",
+   0.55,
+   2.0
+  ],
+  [
+   "public/v01/sfx/phone.wav",
+   "W:11:پدرش-0.4",
+   0.35,
+   0.0
+  ],
+  [
+   "public/v01/sfx/thud.wav",
+   "W:12:نزده",
+   0.35,
+   0.0
+  ]
+ ],
+ "musicBase": 0.24,
+ "musicLift": 0.14,
+ "sfxGain": 0.3,
+ "duck": {
+  "threshold": 0.03,
+  "ratio": 4,
+  "attack": 30,
+  "release": 450
+ },
+ "length": 88.58
+}

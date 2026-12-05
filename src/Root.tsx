@@ -18,6 +18,8 @@ import { DESK_FPS, DESK_FRAMES, DESK_LOOK, DeskVideo } from "./styles/studio-des
 import { ArtMotionCompositions } from "./styles/art-motion";
 import { FootageReelComps } from "./footage-starter/FootageReel";
 import { KitV3Compositions } from "./styles/kit-v3";
+import { V01, V01Look, V01_LOOK_SECONDS } from "./v01/Video";
+import { FPS as V01_FPS, TOTAL_FRAMES as V01_FRAMES } from "./v01/timing";
 
 // Every video = one <Composition>. The style demos below are the reference films / starter templates (see STYLES.md).
 // They play silent: the films’ narration, music and effects are not shipped — each style’s pipeline/ folder says how to make yours.
@@ -55,7 +57,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Style-LightLogo" component={LightLogoVideo} durationInFrames={LIGHTLOGO_FRAMES} fps={LIGHTLOGO_FPS} width={1920} height={1080} />
       <Composition id="Style-LightLogo-Look" component={LightLogoVideo} durationInFrames={LIGHTLOGO_LOOK.length} fps={LIGHTLOGO_FPS} width={1920} height={1080} defaultProps={{ times: LIGHTLOGO_LOOK }} />
       {/* v2 · Art Motion: 36 moving-painting styles (Art-<Style>) + 9 explainer grammars (Explainer-<Style>) + Art-Story / Art-Poem / Art-Journey.
-          Card: styles/art-motion.md. Your video: cp src/art-starter/StoryVideo.tsx src/v01/Video.tsx → import { V01 } from "./v01/Video"; <V01 /> */}
+          Card: styles/art-motion.md. Your video: cp src/art-starter/StoryVideo.tsx src/v01/Video.tsx → import { V01, V01Look, V01_LOOK_SECONDS } from "./v01/Video"; <V01 /> */}
       <ArtMotionCompositions />
       {/* v2.1 · real footage and photos (FOOTAGE.md): the starter shows its shots as slates until tools/footage.mjs fills
           footage.json. Your video: cp -r src/footage-starter src/v01 → import { FootageReelComps as V01 } from "./v01/FootageReel"; <V01 /> */}
@@ -64,6 +66,9 @@ export const RemotionRoot: React.FC = () => {
           music videos …). Each style registers Style-<Name> + Style-<Name>-Look itself, in its own Studio folder. */}
       <KitV3Compositions />
       {/* your videos: <Composition id="V01" component={Video01} durationInFrames={…} fps={30} width={1080} height={1920} /> */}
+      <Composition id="V01-Farkhunda" component={V01} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
+      <Composition id="V01-Farkhunda-Look" component={V01Look} durationInFrames={V01_LOOK_SECONDS.length} fps={V01_FPS} width={1080} height={1920} defaultProps={{ times: V01_LOOK_SECONDS }} />
+      <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>
   );
 };
