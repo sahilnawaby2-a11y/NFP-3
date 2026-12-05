@@ -5,6 +5,7 @@ import { Body, Coffin, Head, ManSil, OL, Police, WomanFig } from "./chars";
 import { Cam, Captions, Dip, Fog, Motes, Stage, Vignette, k, lerp } from "./fx";
 import { Fire, KabulHills, PhoneFrame, RiverBed, Scales, Scarf, Shrine, Sky, Tawiz, Txt } from "./sets";
 import { FPS, H, TOTAL_FRAMES, VO_END, W, cf, wf } from "./timing";
+import { EndCardReal, HurtFace, NobodyStopped, RealIntro, Scarves, TopFire, TopStoning } from "./new";
 
 const pre = 2; // cut 2 frames before the caption/beat
 const C = (line: number, kk = 0) => cf(line, kk) - pre;
@@ -12,7 +13,7 @@ const C = (line: number, kk = 0) => cf(line, kk) - pre;
 // ───────────────────────────── shots ─────────────────────────────
 
 /** 1a — riverbank: men in a half circle around a fire, from behind */
-const S1a: React.FC<{ dur: number }> = ({ dur }) => {
+export const S1a: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   return (
     <Cam dur={dur} from={1.0} to={1.12} y0={0} y1={-40}>
@@ -750,7 +751,7 @@ const S12a: React.FC<{ dur: number }> = ({ dur }) => {
 /** 12b — the verdict page: «بی‌گناه» stamp */
 const S12b: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const st = wf(12, "نزده") - C(12, 2) - 2;
+  const st = wf(15, "نزده") - C(15, 2) - 2;
   const sk = k(f, st, st + 5, (t) => t);
   return (
     <Cam dur={dur} from={1.0} to={1.08} hits={[st + 4]} hitAmp={12}>
@@ -856,7 +857,7 @@ const S14: React.FC<{ dur: number }> = ({ dur }) => (
 );
 
 /** end card: name + date */
-const EndCard: React.FC<{ dur: number }> = ({ dur }) => {
+export const EndCard: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const a = k(f, 6, 30);
   const b = k(f, 24, 48);
@@ -874,8 +875,8 @@ const EndCard: React.FC<{ dur: number }> = ({ dur }) => {
 const END = Math.round(VO_END * FPS);
 
 type Shot = { from: number; el: (dur: number) => React.ReactNode };
-const SHOTS: Shot[] = [
-  { from: 0, el: (d) => <S1a dur={d} /> },
+export const SHOTS: Shot[] = [
+  { from: 0, el: (d) => <RealIntro dur={d} /> },
   { from: C(1, 2), el: (d) => <S1b dur={d} /> },
   { from: C(1, 3), el: (d) => <S1c dur={d} /> },
   { from: C(2, 0), el: (d) => <S2a dur={d} /> },
@@ -910,14 +911,19 @@ const SHOTS: Shot[] = [
   { from: C(10, 0), el: (d) => <S10a dur={d} /> },
   { from: C(10, 1), el: (d) => <S10b dur={d} /> },
   { from: C(10, 2), el: (d) => <S10c dur={d} /> },
-  { from: C(11, 0), el: (d) => <S11a dur={d} /> },
-  { from: C(11, 2), el: (d) => <S11b dur={d} /> },
-  { from: C(12, 0), el: (d) => <S12a dur={d} /> },
-  { from: C(12, 1), el: (d) => <S12b dur={d} /> },
-  { from: C(13, 0), el: (d) => <S13a dur={d} /> },
-  { from: C(13, 1), el: (d) => <S13b dur={d} /> },
+  { from: C(11, 0), el: (d) => <TopStoning dur={d} stonesAt={C(11, 2) - C(11, 0)} /> },
+  { from: C(12, 0), el: (d) => <HurtFace dur={d} /> },
+  { from: C(12, 2), el: (d) => <NobodyStopped dur={d} /> },
+  { from: C(13, 0), el: (d) => <Scarves dur={d} /> },
+  { from: C(13, 1), el: (d) => <TopFire dur={d} /> },
+  { from: C(14, 0), el: (d) => <S11a dur={d} /> },
+  { from: C(14, 2), el: (d) => <S11b dur={d} /> },
+  { from: C(15, 0), el: (d) => <S12a dur={d} /> },
+  { from: C(15, 1), el: (d) => <S12b dur={d} /> },
+  { from: C(16, 0), el: (d) => <S13a dur={d} /> },
+  { from: C(16, 1), el: (d) => <S13b dur={d} /> },
   {
-    from: C(13, 2),
+    from: C(16, 2),
     el: (d) => (
       <CloseUp
         dur={d}
@@ -928,13 +934,13 @@ const SHOTS: Shot[] = [
         y={900}
         bg="#3d4048"
         glow="#6a6d75"
-        hits={[cf(13, 3) - C(13, 2)]}
-        punch={[[cf(13, 3) - C(13, 2), 0.1]]}
+        hits={[cf(16, 3) - C(16, 2)]}
+        punch={[[cf(16, 3) - C(16, 2), 0.1]]}
       />
     ),
   },
-  { from: C(14, 0), el: (d) => <S14 dur={d} /> },
-  { from: END, el: (d) => <EndCard dur={d} /> },
+  { from: C(17, 0), el: (d) => <S14 dur={d} /> },
+  { from: END, el: (d) => <EndCardReal dur={d} /> },
 ];
 
 export const V01: React.FC<{ silent?: boolean }> = ({ silent }) => (

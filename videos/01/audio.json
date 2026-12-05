@@ -13,24 +13,42 @@
  "beds": [
   [
    "public/v01/sfx/fire.wav",
-   "0",
+   "3.4",
    "S:2",
-   0.22
+   0.2
   ],
   [
    "public/v01/sfx/crowd.wav",
    "S:7+1.4",
-   "S:10+0.6",
+   "S:13+2.4",
    0.2
   ],
   [
+   "public/v01/sfx/stones.wav",
+   "W:11:سنگ",
+   "S:13",
+   0.3
+  ],
+  [
    "public/v01/sfx/wind.wav",
-   "S:10",
-   "S:12",
-   0.16
+   "S:14",
+   "S:16",
+   0.14
   ]
  ],
  "sfx": [
+  [
+   "public/v01/sfx/glitch.wav",
+   "0",
+   0.4,
+   0.0
+  ],
+  [
+   "public/v01/sfx/glitch.wav",
+   "3.2",
+   0.35,
+   0.0
+  ],
   [
    "public/v01/sfx/whoosh.wav",
    "W:1:شال",
@@ -62,19 +80,31 @@
    2.0
   ],
   [
+   "public/v01/sfx/whoosh.wav",
+   "S:13+0.3",
+   0.3,
+   0.45
+  ],
+  [
+   "public/v01/sfx/roar.wav",
+   "W:13:آتیشش",
+   0.55,
+   0.0
+  ],
+  [
    "public/v01/sfx/phone.wav",
-   "W:11:پدرش-0.4",
+   "W:14:پدرش-0.4",
    0.35,
    0.0
   ],
   [
    "public/v01/sfx/thud.wav",
-   "W:12:نزده",
+   "W:15:نزده",
    0.35,
    0.0
   ]
  ],
- "musicBase": 0.24,
+ "musicBase": 0.3,
  "musicLift": 0.14,
  "sfxGain": 0.3,
  "duck": {
@@ -83,5 +113,5 @@
   "attack": 30,
   "release": 450
  },
- "length": 88.58
+ "length": 103.29
 }

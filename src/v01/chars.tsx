@@ -13,10 +13,11 @@ export type Expr = {
   blinkSeed?: string;
 };
 
-export type Kind = "farkhunda" | "mother" | "old" | "teller" | "woman" | "man";
+export type Kind = "farkhunda" | "mother" | "old" | "teller" | "woman" | "man" | "hurt";
 
 const SKIN: Record<Kind, string> = {
   farkhunda: "#c79474",
+  hurt: "#b98a6c",
   mother: "#b98a6c",
   old: "#a87a5c",
   teller: "#9c6e52",
@@ -153,7 +154,15 @@ export const Head: React.FC<{ kind: Kind; e?: Expr; light?: number; warm?: numbe
           strokeWidth={SW}
         />
       )}
-      {!scarf && <path d="M-104,-30 C-110,-120 -60,-160 0,-160 C60,-160 110,-120 104,-30 Z" fill="#1d1612" />}
+      {!scarf && kind !== "hurt" && <path d="M-104,-30 C-110,-120 -60,-160 0,-160 C60,-160 110,-120 104,-30 Z" fill="#1d1612" />}
+      {kind === "hurt" && (
+        <path
+          d={`M-170,330 C-210,200 -190,40 -150,-80 C-120,-170 -60,-205 10,-200 C90,-196 150,-150 170,-60 C200,60 ${215 + Math.sin(f / 5) * 6},200 ${180 + Math.sin(f / 7) * 8},330 L120,300 C140,200 120,120 110,60 L-110,60 C-120,140 -140,220 -120,320Z`}
+          fill="#121014"
+          stroke={OL}
+          strokeWidth={SW}
+        />
+      )}
       {/* neck */}
       {!scarf && <rect x={-42} y={90} width={84} height={90} fill={shade(skin, -30)} />}
       {/* ears */}
@@ -198,6 +207,27 @@ export const Head: React.FC<{ kind: Kind; e?: Expr; light?: number; warm?: numbe
       <g transform={kind === "old" || kind === "teller" || kind === "man" ? "translate(0,6)" : ""}>
         <Mouth m={e.mouth} y={kind === "old" || kind === "teller" || kind === "man" ? 82 : 80} open={e.mouth === "shout" ? Math.abs(Math.sin(f * 0.6)) : 0} />
       </g>
+      {/* injuries: blood and dirt (the "hurt" head) */}
+      {kind === "hurt" && (
+        <g>
+          <g fill="#5a4430" opacity={0.45}>
+            <ellipse cx={58} cy={52} rx={30} ry={18} />
+            <ellipse cx={-70} cy={-70} rx={22} ry={14} />
+            <ellipse cx={20} cy={112} rx={26} ry={10} />
+            <ellipse cx={-30} cy={30} rx={10} ry={7} />
+          </g>
+          <path d="M-20,-140 C-30,-110 -10,-96 -24,-70 C-36,-46 -60,-40 -66,-6 C-70,30 -86,60 -80,110 L-62,112 C-66,70 -50,40 -44,10 C-38,-20 -18,-40 -8,-70 C2,-100 4,-120 6,-140Z" fill="#7e0d11" opacity={0.92} />
+          <path d="M-14,-132 C-20,-108 -8,-96 -18,-74" stroke="#c1272d" strokeWidth={4} fill="none" opacity={0.8} />
+          <path d="M40,-130 C46,-100 34,-80 50,-40 C60,-14 64,10 58,40 L70,42 C78,10 74,-20 66,-46 C56,-80 64,-104 60,-132Z" fill="#8a1015" opacity={0.85} />
+          <path d="M6,40 C10,58 4,70 12,84 C16,96 8,104 14,118 L24,116 C20,100 28,92 22,80 C16,66 22,56 18,42Z" fill="#7e0d11" opacity={0.9} />
+          <circle cx={-52} cy={64} r={9} fill="#8a1015" opacity={0.8} />
+          <circle cx={74} cy={-6} r={7} fill="#8a1015" opacity={0.75} />
+          {/* hair strands over the forehead */}
+          <path d="M-90,-110 C-60,-150 -10,-150 20,-120 C-10,-130 -40,-110 -60,-70 C-70,-90 -80,-100 -90,-110Z" fill="#121014" />
+          <path d="M40,-150 C80,-130 96,-90 92,-40 C80,-80 60,-110 30,-120Z" fill="#121014" />
+          <path d="M-40,-120 C-60,-80 -66,-40 -60,0" stroke="#121014" strokeWidth={5} fill="none" />
+        </g>
+      )}
       {/* tear */}
       {(e.tear ?? 0) > 0 && (
         <g>
