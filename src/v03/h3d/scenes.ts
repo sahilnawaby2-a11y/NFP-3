@@ -208,7 +208,7 @@ const buildStreet = (): Built => {
   let xR = 6.2;
   while (xR < 46) { const w = 4 + hash(k * 7) * 2.6, h = 8 + hash(k * 3) * 5; house(S, xR + w / 2 + 0.05, -4.8, w, h, D, cols[k % cols.length], 20 + k, hash(k * 11) > 0.35, Math.round(h / 2.6), Math.max(2, Math.round(w / 1.6))); xR += w + 0.1; k++; }
   // street lamps (front sidewalk, arms over the road)
-  const L1 = lamp(S, -7.5, 4.6, 4.4, -1.2), L2 = lamp(S, 3.5, 4.6, 4.4, -1.2), L3 = lamp(S, 14.5, 4.6, 4.4, -1.2);
+  const L1 = lamp(S, -14.5, 4.6, 4.4, -1.2), L2 = lamp(S, 3.5, 4.6, 4.4, -1.2), L3 = lamp(S, 14.5, 4.6, 4.4, -1.2);
   point(S, "#ffb35c", 34, L1, 11, true); point(S, "#ffb35c", 34, L2, 11, false); point(S, "#ffb35c", 26, L3, 11, false);
   // parked car silhouette (cartoon) and a bin
   const car = new THREE.Group();

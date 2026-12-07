@@ -6,6 +6,7 @@ import { AbsoluteFill, continueRender, delayRender, Html5Audio as Audio, Sequenc
 import { B, BlueBG, BlueDefs, Cam, DashedPath, Sparkle, TearIn } from "../styles/paper-blueprint";
 import { clamp, easeBack, easeOut, ramp, rnd } from "../lib/util";
 import words from "./words.json";
+import { Heist3D } from "./h3d/Heist3D";
 
 /* ───────── fonts ───────── */
 const FONTS: [string, string][] = [
@@ -896,8 +897,160 @@ const Shot11: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   );
 };
 
+/* ───────── 3D cartoon shots + their motion graphics ───────── */
+const HudSvg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+    <BlueDefs />
+    {children}
+  </svg>
+);
+/** lower-left case chip: a big line + a small line, typed in, fading out at `out` */
+const Chip: React.FC<{ t: number; at: number; out: number; big: string; small?: string; smallAt?: number; y?: number }> = ({ t, at, out, big, small, smallAt, y = 900 }) => {
+  const a = k(t, at, 0.25) * (1 - k(t, out, 0.3));
+  if (a <= 0) return null;
+  const bw = Math.max(big.length * 34, (small?.length ?? 0) * 15) + 70;
+  return (
+    <g opacity={a} transform={`translate(${-30 * (1 - easeOut(k(t, at, 0.35)))} 0)`}>
+      <rect x={70} y={y - 78} width={bw} height={small ? 128 : 96} fill="rgba(8,11,38,.82)" stroke={C.line} strokeWidth="2" />
+      <rect x={70} y={y - 78} width={8} height={small ? 128 : 96} fill={C.pink} />
+      <T x={100} y={y} s={68} f={BIG} c={C.white} ls={3}>{typed(big, t, at, 26)}</T>
+      {small && <T x={102} y={y + 36} s={24} c={C.line} ls={2}>{typed(small, t, smallAt ?? at + 0.6, 34)}</T>}
+    </g>
+  );
+};
+/** small blueprint map inset with the diamond district pin */
+const MiniMap: React.FC<{ t: number; at: number; out: number }> = ({ t, at, out }) => {
+  const a = k(t, at, 0.3) * (1 - k(t, out, 0.3));
+  if (a <= 0) return null;
+  const x = 1440, y = 120, W = 400, H = 270, d = easeOut(k(t, at, 0.9));
+  const pulse = 1 + 0.5 * ((t * 1.5) % 1);
+  return (
+    <g opacity={a}>
+      <rect x={x} y={y} width={W} height={H} fill="rgba(8,11,38,.88)" stroke={C.line} strokeWidth="2" />
+      {[[0.1, 0.25, 0.95, 0.2], [0.05, 0.62, 0.9, 0.7], [0.3, 0.05, 0.38, 0.95], [0.66, 0.0, 0.58, 1.0], [0.0, 0.92, 0.6, 0.4]].map(([x1, y1, x2, y2], i) => (
+        <path key={i} d={`M${x + x1 * W} ${y + y1 * H} L${x + x2 * W} ${y + y2 * H}`} stroke={C.line} strokeWidth="2" opacity=".75" fill="none" {...drawP(d * 1.2 - i * 0.08)} />
+      ))}
+      <rect x={x + 0.14 * W} y={y + 0.3 * H} width={0.14 * W} height={0.26 * H} fill="none" stroke={C.line} strokeWidth="1.4" opacity=".5" />
+      <rect x={x + 0.72 * W} y={y + 0.32 * H} width={0.2 * W} height={0.22 * H} fill="none" stroke={C.line} strokeWidth="1.4" opacity=".5" />
+      <circle cx={x + 0.48 * W} cy={y + 0.44 * H} r={14 * pulse} fill="none" stroke={C.pink} strokeWidth="2" opacity={2 - pulse} />
+      <circle cx={x + 0.48 * W} cy={y + 0.44 * H} r="8" fill={C.pink} filter="url(#softGlow)" />
+      <T x={x + 0.48 * W + 18} y={y + 0.44 * H - 14} s={18} c={C.white} ls={1.5}>DIAMOND DISTRICT</T>
+      <T x={x + 14} y={y + H - 14} s={16} c={C.dim} ls={2}>ANTWERPEN · 51.21°N 4.42°E</T>
+      <T x={x + 14} y={y + 24} s={16} c={C.line} ls={2}>MAP 01</T>
+    </g>
+  );
+};
+/** depth gauge on the right: street 0 m down to level −2, the marker follows the camera */
+const DepthGauge: React.FC<{ t: number; at: number; out: number; depth: number }> = ({ t, at, out, depth }) => {
+  const a = k(t, at, 0.3) * (1 - k(t, out, 0.25));
+  if (a <= 0) return null;
+  const x = 1760, y0 = 260, y1 = 820, Y = (m: number) => y0 + (m / 10) * (y1 - y0);
+  return (
+    <g opacity={a}>
+      <path d={`M${x} ${y0} L${x} ${y1}`} stroke={C.line} strokeWidth="2" />
+      {Array.from({ length: 11 }, (_, i) => <path key={i} d={`M${x - (i % 5 ? 8 : 16)} ${Y(i)} L${x} ${Y(i)}`} stroke={C.line} strokeWidth="1.6" />)}
+      {([[0, "STREET"], [3, "LEVEL −1"], [7.5, "LEVEL −2"]] as [number, string][]).map(([m, l]) => (
+        <T key={l} x={x - 26} y={Y(m) + 7} s={20} c={depth >= m - 0.3 ? C.white : C.dim} anchor="end" ls={1.5}>{l}</T>
+      ))}
+      <g transform={`translate(${x} ${Y(clamp(depth, 0, 10))})`}>
+        <path d="M6 0 L22 -10 L22 10 Z" fill={C.pink} filter="url(#softGlow)" />
+        <T x={28} y={8} s={22} c={C.pink} f={MONO}>{`-${depth.toFixed(1)} m`}</T>
+      </g>
+    </g>
+  );
+};
+/** the ten layers as a checklist that turns pink one by one */
+const LayerCheck: React.FC<{ t: number; at: number; out: number; from: number; to: number }> = ({ t, at, out, from, to }) => {
+  const a = k(t, at, 0.3) * (1 - k(t, out, 0.3));
+  if (a <= 0) return null;
+  const x = 80, y = 210;
+  return (
+    <g opacity={a}>
+      <rect x={x - 20} y={y - 56} width={420} height={10 * 46 + 80} fill="rgba(8,11,38,.86)" stroke={C.line} strokeWidth="2" />
+      <T x={x} y={y - 18} s={26} f={BIG} c={C.white} ls={3}>SECURITY LAYERS</T>
+      {LAYERS.map((l, i) => {
+        const hit = k(t, from + ((to - from) * i) / 9, 0.15);
+        return (
+          <g key={l}>
+            <rect x={x} y={y + i * 46} width={26} height={26} fill={hit > 0 ? C.pink : "none"} stroke={hit > 0 ? C.pink : C.line} strokeWidth="2" opacity={0.5 + 0.5 * hit} />
+            {hit > 0.5 && <path d={`M${x + 5} ${y + i * 46 + 13} l7 7 l11 -14`} stroke={C.bg} strokeWidth="3.5" fill="none" />}
+            <T x={x + 42} y={y + i * 46 + 21} s={20} c={hit > 0 ? C.pink : C.line} ls={1.5}>{`${String(i + 1).padStart(2, "0")} ${l}`}</T>
+            {hit > 0 && <path d={`M${x + 42} ${y + i * 46 + 14} L${x + 42 + (l.length + 3) * 11.5 * easeOut(hit)} ${y + i * 46 + 14}`} stroke={C.pink} strokeWidth="2" />}
+          </g>
+        );
+      })}
+      <T x={x} y={y + 10 * 46 + 6} s={22} c={C.pink} f={MONO}>{`BEATEN ${Math.round(10 * clamp((t - from) / (to - from + 0.2)))}/10`}</T>
+    </g>
+  );
+};
+
+const S_STREET: React.FC<{ t: number; f: number }> = ({ t }) => {
+  // camera height in the 3D street (crane 4.7 -> 7.6 s goes from 1.5 m to -6.4 m)
+  const depth = clamp(mix3(t, 4.7, 7.6, -1.5, 6.4), 0, 8);
+  return (
+    <AbsoluteFill>
+      <Heist3D id="street" t={t} />
+      <HudSvg>
+        <Chip t={t} at={TM.feb} out={3.55} big="FEBRUARY 2003" small="ANTWERP · BELGIUM" smallAt={TM.antwerp} />
+        <MiniMap t={t} at={TM.antwerp - 0.1} out={3.6} />
+        <DepthGauge t={t} at={TM.floors} out={8.6} depth={depth} />
+        <Tag x={975} y={470} tx={640} ty={330} text="THE VAULT · LEVEL −2" a={k(t, 7.15, 0.3)} pink />
+        <Stamp x={960} y={890} text="IMPOSSIBLE TO ROB" t={t} at={TM.impossible} s={70} rot={-5} />
+      </HudSvg>
+    </AbsoluteFill>
+  );
+};
+const S_GUARD: React.FC<{ t: number; f: number }> = ({ t }) => {
+  const n = Math.round(109 * easeOut(clamp((t - TM.one09) / (TM.empty - TM.one09 + 0.1))));
+  const ca = k(t, TM.one09, 0.25);
+  return (
+    <AbsoluteFill>
+      <Heist3D id="guard" t={t} />
+      <HudSvg>
+        <Chip t={t} at={TM.monday - 0.15} out={20.6} big="MONDAY · 17 FEB 2003" small="MORNING SHIFT · VAULT LEVEL −2" smallAt={TM.morning} />
+        <g opacity={1 - k(t, 21.3, 0.3)}><Stamp x={1450} y={250} text="DOOR: OPEN" t={t} at={TM.open} s={74} rot={-7} /></g>
+        {ca > 0 && (
+          <g opacity={ca}>
+            <rect x={70} y={790} width={600} height={190} fill="rgba(8,11,38,.86)" stroke={C.line} strokeWidth="2" />
+            <rect x={70} y={790} width={8} height={190} fill={C.pink} />
+            <T x={100} y={905} s={120} f={BIG} c={C.white} ls={4}>{`${n}`}</T>
+            <T x={100 + String(n).length * 58 + 14} y={905} s={60} f={BIG} c={C.dim} ls={3}>/ 189</T>
+            <T x={102} y={955} s={26} c={n >= 109 ? C.pink : C.line} ls={3}>BOXES EMPTIED</T>
+          </g>
+        )}
+      </HudSvg>
+    </AbsoluteFill>
+  );
+};
+const S_SPRAY: React.FC<{ t: number; f: number }> = ({ t }) => (
+  <AbsoluteFill>
+    <Heist3D id="spray" t={t} />
+    <HudSvg>
+      <LayerCheck t={t} at={TM.thieves - 0.2} out={TM.oneOf + 0.3} from={TM.every - 0.1} to={TM.layer + 0.35} />
+      <Tag x={870} y={250} tx={1180} ty={150} text="LAYER 07 · HEAT SENSOR" a={k(t, TM.withA, 0.3) * (1 - k(t, 36.5, 0.2))} />
+      <Stamp x={1470} y={330} text="SENSOR BLINDED" t={t} at={TM.hairspray + 0.45} s={66} rot={-6} />
+    </HudSvg>
+  </AbsoluteFill>
+);
+const S_WOODS: React.FC<{ t: number; f: number }> = ({ t }) => (
+  <AbsoluteFill>
+    <Heist3D id="woods" t={t} />
+    <HudSvg>
+      <Chip t={t} at={TM.then - 0.2} out={38.9} big="THE WOODS · E19 MOTORWAY" small="TRASH BAGS DUMPED BY THE GANG" smallAt={TM.then + 0.4} />
+      <g opacity={1 - k(t, 38.85, 0.3)}><Stamp x={1420} y={260} text="CAUGHT" t={t} at={TM.caught} s={110} rot={-9} /></g>
+      <Tag x={760} y={830} tx={600} ty={640} text="EVIDENCE 01 · HALF-EATEN SANDWICH" a={k(t, TM.half, 0.3)} pink s={28} />
+      <Tag x={760} y={830} tx={600} ty={740} text="DNA ON THE BREAD" a={k(t, TM.sandwich + 0.45, 0.3)} s={28} />
+    </HudSvg>
+  </AbsoluteFill>
+);
+const mix3 = (t: number, a: number, b: number, v0: number, v1: number) => v0 + (v1 - v0) * clamp((t - a) / (b - a));
+
 /* ───────── assembly ───────── */
-const SHOTS: React.FC<{ t: number; f: number }>[] = [Shot0, Shot1, Shot2, Shot3, Shot4, Shot5, Shot6, Shot7, Shot8, Shot9, Shot10, Shot11];
+// 3D cartoon on the hook and the character beats; the blueprint carries the map, the layers, the numbers and the title
+const SHOTS: (React.FC<{ t: number; f: number }> | null)[] = [S_STREET, null, Shot2, Shot3, S_GUARD, null, Shot6, Shot7, S_SPRAY, null, S_WOODS, Shot11];
+/** the all-blueprint versions of the 3D beats (kept for a 2D-only cut) */
+export const V03_BLUEPRINT_ALT = [Shot0, Shot1, Shot4, Shot5, Shot8, Shot9, Shot10];
+const LIVE = SHOTS.map((S, i) => [i, S] as const).filter(([, S]) => S) as [number, React.FC<{ t: number; f: number }>][];
 
 /** film grain + vignette + scan line (a "live" layer on every shot) */
 const Finish: React.FC<{ f: number }> = ({ f }) => {
@@ -918,8 +1071,8 @@ export const V03: React.FC<{ silent?: boolean }> = ({ silent }) => {
   const t = f / 30;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
-      {SHOTS.map((S, i) => {
-        const s = Math.round(SH[i] * 30), e = i + 1 < SH.length ? Math.round(SH[i + 1] * 30) + OVER : V03_FRAMES;
+      {LIVE.map(([i, S], j) => {
+        const s = Math.round(SH[i] * 30), e = j + 1 < LIVE.length ? Math.round(SH[LIVE[j + 1][0]] * 30) + OVER : V03_FRAMES;
         if (f < s || f >= e) return null;
         const p = i === 0 ? 1 : ramp(f, s, s + OVER, easeOut);
         return (
@@ -987,7 +1140,7 @@ export const CUES: { t: number; s: string; v: number }[] = [
 ];
 
 /* ───────── look frames (QA) ───────── */
-export const V03_LOOK = [0.1, 2.9, 7.9, 9.9, 13.2, 16.9, 20.6, 22.7, 27.0, 28.5, 30.4, 33.2, 35.9, 37.9, 40.3, 44.4, 48.5];
+export const V03_LOOK = [0.1, 2.9, 4.7, 6.4, 7.9, 9.9, 16.9, 18.9, 20.6, 22.7, 27.0, 30.4, 32.9, 34.6, 36.2, 37.9, 39.9, 44.4];
 export const V03Look: React.FC<{ times: number[] }> = ({ times }) => {
   const f = useCurrentFrame();
   return (
