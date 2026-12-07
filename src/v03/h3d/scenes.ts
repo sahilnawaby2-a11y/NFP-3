@@ -11,12 +11,14 @@ import {
   cobbleTex, stoneTex, facadeTex, facadeGlow, strataTex, concreteTex, tileFloorTex, grassTex, signTex, glow, puffTex,
 } from "./kit";
 
-const blinkAt = (t: number, i: number) => ((Math.floor(t * 30) + i * 17) % 83 < 3 ? 1 : 0);
+export const blinkAt = (t: number, i: number) => ((Math.floor(t * 30) + i * 17) % 83 < 3 ? 1 : 0);
 export type SceneId = "street" | "guard" | "spray" | "woods";
+/** per-use options: a camera path of its own, a time remap (global t = t0 + (t - from)), cast on/off */
+export type SceneOpt = { keys?: CamKey[]; remap?: [number, number]; noCast?: boolean; drift?: number; cue?: Record<string, number>; dump?: boolean };
 export type Built = { scene: THREE.Scene; update: (t: number) => { p: THREE.Vector3; q: THREE.Vector3; fov: number } };
 
 // ---------------- shared pieces ----------------
-const skyDome = (stops: [number, string][], stars = 0) => {
+export const skyDome = (stops: [number, string][], stars = 0) => {
   const g = new THREE.Group();
   const cv = document.createElement("canvas"); cv.width = 4; cv.height = 512;
   const c = cv.getContext("2d")!, gr = c.createLinearGradient(0, 0, 0, 512);
@@ -33,7 +35,7 @@ const skyDome = (stops: [number, string][], stars = 0) => {
   g.renderOrder = -10;
   return g;
 };
-const sun = (scene: THREE.Scene, color: string, I: number, pos: [number, number, number], target: [number, number, number], half: number, mapSize = 2048) => {
+export const sun = (scene: THREE.Scene, color: string, I: number, pos: [number, number, number], target: [number, number, number], half: number, mapSize = 2048) => {
   const d = new THREE.DirectionalLight(color, I);
   d.position.set(...pos); d.target.position.set(...target);
   d.castShadow = true; d.shadow.mapSize.set(mapSize, mapSize);
@@ -42,14 +44,14 @@ const sun = (scene: THREE.Scene, color: string, I: number, pos: [number, number,
   scene.add(d, d.target);
   return d;
 };
-const point = (scene: THREE.Object3D, color: string, I: number, p: [number, number, number], dist = 14, shadow = false) => {
+export const point = (scene: THREE.Object3D, color: string, I: number, p: [number, number, number], dist = 14, shadow = false) => {
   const l = new THREE.PointLight(color, I, dist, 1.4);
   l.position.set(...p); l.castShadow = shadow;
   if (shadow) { l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.002; }
   scene.add(l);
   return l;
 };
-const lamp = (parent: THREE.Object3D, x: number, z: number, h = 4.2, arm = 1) => {
+export const lamp = (parent: THREE.Object3D, x: number, z: number, h = 4.2, arm = 1) => {
   const Mpole = toon("#23283a");
   parent.add(place(mesh(new THREE.CylinderGeometry(0.07, 0.11, h, 10), Mpole, { ink: 0.02 }), [x, h / 2, z]));
   parent.add(place(mesh(new THREE.CylinderGeometry(0.035, 0.035, arm, 8), Mpole, { ink: 0.015 }), [x, h - 0.1, z + arm / 2], [Math.PI / 2, 0, 0]));
@@ -61,7 +63,7 @@ const lamp = (parent: THREE.Object3D, x: number, z: number, h = 4.2, arm = 1) =>
   return [x, h - 0.6, z + arm] as [number, number, number];
 };
 /** a townhouse facing +z: facade texture on the front, stepped gable or flat roof with cornice */
-const house = (parent: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, col: string, seed: number, gable: boolean, rows: number, cols: number) => {
+export const house = (parent: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, col: string, seed: number, gable: boolean, rows: number, cols: number) => {
   const f = facadeTex(rows, cols, col, seed, 0.3, true), e = facadeGlow(rows, cols, seed, 0.3);
   const side = toon(new THREE.Color(col).offsetHSL(0, 0, -0.08).getStyle());
   const front = new THREE.MeshToonMaterial({ color: "#ffffff", map: f, emissive: "#ffffff", emissiveMap: e, emissiveIntensity: 0.9, gradientMap: (toon("#fff") as THREE.MeshToonMaterial).gradientMap });
@@ -82,7 +84,7 @@ const house = (parent: THREE.Object3D, x: number, z: number, w: number, h: numbe
   }
 };
 /** the vault door (round, faces +z). open 0..1 swings it on its right hinge toward +z */
-const vaultDoor = (parent: THREE.Object3D, p: [number, number, number], R = 1.35) => {
+export const vaultDoor = (parent: THREE.Object3D, p: [number, number, number], R = 1.35) => {
   const steel = toon("#9aa3b5"), dark = toon("#4a5163"), brass = toon("#d8b04a"), Mframe = toon("#6d7588");
   const frame = place(mesh(new THREE.TorusGeometry(R + 0.12, 0.2, 14, 48), Mframe, { ink: 0.03 }), [p[0], p[1], p[2] + 0.05]);
   parent.add(frame);
@@ -112,7 +114,7 @@ const vaultDoor = (parent: THREE.Object3D, p: [number, number, number], R = 1.35
   return { set: (open: number, spin = 0) => { hinge.rotation.y = -open * 1.75; wheel.rotation.z = spin; dial.rotation.z = spin * 1.7; } };
 };
 /** a wall of safe-deposit boxes (faces +z, centred on p), `open` indexes are dark holes with the little door hanging open */
-const boxWall = (parent: THREE.Object3D, p: [number, number, number], cols: number, rows: number, cw: number, chh: number, open: Set<number>, ry = 0) => {
+export const boxWall = (parent: THREE.Object3D, p: [number, number, number], cols: number, rows: number, cw: number, chh: number, open: Set<number>, ry = 0) => {
   const g = place(new THREE.Group(), p, [0, ry, 0]);
   const W = cols * cw, H = rows * chh;
   g.add(box(W + 0.24, H + 0.24, 0.5, toon("#7f889c"), [0, H / 2, -0.25], 0.03));
@@ -142,13 +144,13 @@ const boxWall = (parent: THREE.Object3D, p: [number, number, number], cols: numb
   parent.add(g);
   return g;
 };
-const diamond = (col = "#bfefff") => {
+export const diamond = (col = "#bfefff") => {
   const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), new THREE.MeshToonMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 }));
   m.scale.set(1, 0.8, 1);
   return m;
 };
 // ================= STREET =================
-const buildStreet = (): Built => {
+const buildStreet = (o: SceneOpt = {}): Built => {
   const S = new THREE.Scene();
   S.add(skyDome([[0, "#0a0f2a"], [0.42, "#1b2552"], [0.5, "#3a3f78"], [0.58, "#141a3a"], [1, "#0d1124"]], 900));
   S.fog = new THREE.Fog("#1a2148", 30, 95);
@@ -237,7 +239,8 @@ const buildStreet = (): Built => {
       const x2 = t > 5.4 ? x + (t - 5.4) * 1.7 : x;
       const lookBack = ease(ramp(t, 3.9, 4.4)) * (1 - ease(ramp(t, 5.2, 5.6)));
       const shh = ease(ramp(t, 4.2, 4.55)) * (1 - ease(ramp(t, 5.1, 5.4)));
-      const c = camAt(keys, t, 0.03, 2), hc = thief.head[1], moving = !stop;
+      const c = camAt(o.keys ?? keys, t, o.drift ?? 0.03, 2), hc = thief.head[1], moving = !stop;
+      thief.mesh.visible = thief.shadow.visible = !o.noCast;
       const sack: [number, number] = [150, 640];
       thief.set({
         x: x2, z: 1.1,
@@ -432,7 +435,7 @@ const buildSpray = (): Built => {
 };
 
 // ================= WOODS (the trash bags and the half-eaten sandwich) =================
-const sandwich = () => {
+export const sandwich = () => {
   // top view outline with two bites taken out of the right end, extruded as stacked layers
   const shape = (inset = 0) => {
     const s = new THREE.Shape(), L = 0.34 - inset, Wd = 0.12 - inset;
@@ -457,7 +460,7 @@ const sandwich = () => {
   for (let i = 0; i < 9; i++) g.add(place(new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 4), toon("#fbefd2")), [-0.25 + i * 0.05, 0.155, (hash(i) - 0.5) * 0.12], [0, 0, 0], [1.4, 0.6, 1]));
   return g;
 };
-const buildWoods = (): Built => {
+const buildWoods = (o: SceneOpt = {}): Built => {
   const S = new THREE.Scene();
   S.add(skyDome([[0, "#5b86c9"], [0.45, "#a9c6e8"], [0.52, "#f3dcb0"], [1, "#6c7a4a"]]));
   S.fog = new THREE.Fog("#c6d3c9", 14, 60);
@@ -508,6 +511,40 @@ const buildWoods = (): Built => {
     [40.2, [1.7, 0.52, 1.8], [0.4, 0.42, 0.05], 33],
     [41.2, [1.65, 0.5, 1.75], [0.4, 0.42, 0.05], 32],
   ];
+  if (o.dump) {
+    // night before: the car with an open boot, Speedy throws the last bag, looks around
+    cop.mesh.visible = cop.shadow.visible = false; swGlow.visible = false;
+    S.background = new THREE.Color("#1a2340");
+    const car = place(new THREE.Group(), [3.0, 0, -1.4], [0, -0.5, 0]);
+    car.add(box(3.4, 0.7, 1.5, toon("#3d4f6e"), [0, 0.55, 0], 0.025));
+    car.add(box(2.0, 0.6, 1.4, toon("#3d4f6e"), [0.2, 1.15, 0], 0.025));
+    car.add(box(1.85, 0.42, 1.42, toon("#9fd2ff", { emissive: "#2a3a66", ei: 0.4 }), [0.2, 1.17, 0], 0));
+    car.add(place(box(0.9, 0.08, 1.4, toon("#3d4f6e"), [0, 0, 0], 0.02), [-1.9, 1.2, 0], [0, 0, -1.1]));
+    for (const [x, z] of [[-1.1, 0.72], [1.1, 0.72], [-1.1, -0.72], [1.1, -0.72]]) car.add(place(mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 18), toon("#17181e"), { ink: 0.015 }), [x, 0.33, z], [Math.PI / 2, 0, 0]));
+    for (const x of [1.72]) for (const z of [-0.45, 0.45]) car.add(place(glow("#ffe9b0", 1.2, 0.8), [x, 0.6, z]));
+    S.add(car);
+    const speedy = new Card2D(THIEF2B, S, 7, 2000, "#dfe4ff");
+    const fly = new THREE.Group();
+    fly.add(place(mesh(new THREE.SphereGeometry(0.45, 18, 14), Mbag, { ink: 0.02 }), [0, 0.32, 0], [0, 0, 0.2], [1.2, 0.75, 1]));
+    fly.scale.setScalar(0.8); S.add(fly);
+    const keys2: CamKey[] = o.keys ?? [[0, [4.5, 1.8, 5], [0.5, 0.8, -1], 40]];
+    const th = o.cue?.throw ?? 1;
+    return {
+      scene: S,
+      update: (t) => {
+        const c = camAt(o.keys ?? keys2, t, 0.012, 9), hc = speedy.head[1];
+        const wind = ease(ramp(t, th - 0.6, th)), k = clamp((t - th) / 0.55);
+        const look = Math.sin(t * 2.6) * (t > th + 0.6 ? 1 : 0.3);
+        speedy.set({ x: 1.3, z: -0.5, fo: { mode: "stand", expr: "nervous", facing: t > th + 0.6 ? (look > 0 ? 1 : -1) : -1, look: t > th + 0.6 ? look : -0.6, blink: blinkAt(t, 5), tilt: -6 * wind,
+          hands: t < th ? [[mix(200, 120, wind), mix(520, hc - 40, wind)], [mix(400, 330, wind), mix(520, hc - 40, wind)]] : [null, null], items: t < th ? ["grip", "grip"] : [null, null] } });
+        speedy.face(c.p);
+        const hw = speedy.cardToWorld([240, 480]);
+        if (t < th) { fly.position.copy(hw).add(V(0, -0.35, 0)); fly.rotation.set(0, 0, 0); }
+        else { fly.position.set(mix(hw.x, -0.6, k), Math.max(0, mix(hw.y - 0.35, 0, k) + 1.6 * Math.sin(k * Math.PI)), mix(hw.z, -0.4, k)); fly.rotation.set(k * 3, 0, k * 2); }
+        return c;
+      },
+    };
+  }
   return {
     scene: S,
     update: (t) => {
@@ -531,4 +568,11 @@ const buildWoods = (): Built => {
   };
 };
 
-export const BUILD: Record<SceneId, () => Built> = { street: buildStreet, guard: buildGuard, spray: buildSpray, woods: buildWoods };
+/** a scene used again later with its own clock: global time = remap[0] + (t - remap[1]) */
+const remapped = (b: (o: SceneOpt) => Built) => (o: SceneOpt = {}): Built => {
+  const B = b(o);
+  if (!o.remap) return B;
+  const [g0, from] = o.remap;
+  return { scene: B.scene, update: (t) => B.update(g0 + (t - from)) };
+};
+export const BUILD: Record<SceneId, (o?: SceneOpt) => Built> = { street: buildStreet, guard: remapped(buildGuard), spray: remapped(buildSpray), woods: remapped(buildWoods) };

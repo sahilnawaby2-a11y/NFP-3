@@ -7,6 +7,10 @@ export const THIEF2: Outfit = { jacket: "#2b2d3a", pants: "#262833", boots: INK,
 export const THIEF2B: Outfit = { jacket: "#4a3b5c", pants: "#2a2632", boots: INK, hat: "beanie", hatCol: "#7a3a34", mask: "#141218", skin: SKINS[3], belt: null, build: "stout" };
 export const GUARD2: Outfit = { jacket: "#3a5a8c", pants: "#26324f", boots: INK, hat: "peaked", hatCol: "#22304f", cockade: "#c9a33a", plume: "#e8c45a",
   moustache: "#5a3a22", build: "stout", buttons: "#e8c45a", belt: null, skin: SKINS[0] };
+export const TRADER2: Outfit = { jacket: "#3b4256", pants: "#2a2f40", boots: INK, hat: "hair", hair: "#4a3a30", skin: SKINS[1], buttons: "#c9ced9", belt: null };
+export const GENIUS2: Outfit = { jacket: "#2f5d63", pants: "#23303a", boots: INK, hat: "beanie", hatCol: "#3f7f86", mask: "#141218", glasses: true, skin: SKINS[0], belt: null };
+export const MONSTER2: Outfit = { jacket: "#5a3d2e", pants: "#2b2a30", boots: INK, hat: "beanie", hatCol: "#3a3a44", mask: "#141218", skin: SKINS[2], belt: null, build: "stout" };
+export const KEYS2: Outfit = { jacket: "#6a5a2a", pants: "#2a2a32", boots: INK, hat: "beanie", hatCol: "#c9a33a", mask: "#141218", skin: SKINS[1], belt: null };
 export const COP2: Outfit = { jacket: "#28324d", pants: "#1e2436", boots: INK, hat: "peaked", hatCol: "#1c2236", cockade: "#d9dde6", plume: "#d9dde6",
   buttons: "#d9dde6", belt: null, skin: SKINS[3] };
 
@@ -17,7 +21,11 @@ export type Extra =
   | { k: "sack"; at: P2 }
   | { k: "torch"; at: P2; ang: number }
   | { k: "cup"; at: P2 }
-  | { k: "glass"; at: P2; ang: number };
+  | { k: "glass"; at: P2; ang: number }
+  | { k: "case"; at: P2 }
+  | { k: "keys"; at: P2 }
+  | { k: "tape"; at: P2 }
+  | { k: "crank"; at: P2; ang: number };
 
 const MAIN: Record<string, string> = { spray: "#e0457a" };
 export const drawExtra = (p: Pen, e: Extra) => {
@@ -50,6 +58,17 @@ export const drawExtra = (p: Pen, e: Extra) => {
     p.poly([[-7, 0], [7, 0], [7, 70], [-7, 70]], "#7a4a2a", 4);
     p.ell(0, -42, 44, 44, "rgba(207,233,255,0.45)", 7);
     p.arc(-12, -54, 22, 22, 200, 260, 4, "rgba(255,255,255,0.8)");
+  } else if (e.k === "case") {
+    p.poly([[-8, -12], [8, -12], [8, 4], [-8, 4]], "#3a2a1e", 4);
+    p.poly([[-58, 4], [58, 4], [58, 86], [-58, 86]], "#6b4a2e", 6);
+    p.stroke([[-58, 40], [58, 40]], 3, "#4a3220"); p.poly([[-8, 32], [8, 32], [8, 48], [-8, 48]], "#d8b04a", 3);
+  } else if (e.k === "keys") {
+    p.ell(0, 14, 22, 22, null, 5);
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(-0.6 + i * 0.4); p.poly([[-5, 30], [5, 30], [5, 92], [-5, 92]], "#d8b04a", 4); p.poly([[5, 74], [18, 74], [18, 82], [5, 82]], "#d8b04a", 3); p.ell(0, 30, 11, 11, "#d8b04a", 4); g.restore(); }
+  } else if (e.k === "tape") {
+    p.ell(0, 0, 30, 30, "#e9e2c9", 6); p.ell(0, 0, 13, 13, "#8a8478", 4); p.poly([[24, -8], [70, -18], [72, -4], [26, 6]], "#e9e2c9", 4);
+  } else if (e.k === "crank") {
+    p.stroke([[0, 0], [0, -70]], 9, "#9aa3b5"); p.stroke([[0, -70], [60, -70]], 9, "#9aa3b5"); p.ell(60, -70, 12, 12, "#c9654a", 4);
   }
   g.restore();
 };

@@ -22,6 +22,7 @@ import { V01, V01Look, V01_LOOK_SECONDS } from "./v01/Video";
 import { V02, V02Look, V02_FRAMES, V02_LOOK } from "./v02/Video";
 import { V03, V03Look, V03_FRAMES, V03_LOOK } from "./v03/Video";
 import { Heist3DStills, H3D_STILLS } from "./v03/h3d/Heist3D";
+import { EpComps } from "./v03/ep/Comps";
 import { FPS as V01_FPS, TOTAL_FRAMES as V01_FRAMES } from "./v01/timing";
 
 // Every video = one <Composition>. The style demos below are the reference films / starter templates (see STYLES.md).
@@ -78,6 +79,7 @@ import { V02, V02Look, V02_FRAMES, V02_LOOK } from "./v02/Video"; <V01 /> */}
       <Composition id="V03-AntwerpHeist" component={V03} durationInFrames={V03_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="V03-AntwerpHeist-Silent" component={V03} defaultProps={{ silent: true }} durationInFrames={V03_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="V03-AntwerpHeist-Look" component={V03Look} durationInFrames={V03_LOOK.length} fps={30} width={1920} height={1080} defaultProps={{ times: V03_LOOK }} />
+      <EpComps />
       <Composition id="V03-3D-Stills" component={Heist3DStills} durationInFrames={H3D_STILLS.length} fps={30} width={1920} height={1080} />
       <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>

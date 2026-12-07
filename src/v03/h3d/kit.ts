@@ -68,7 +68,7 @@ export const box = (w: number, h: number, d: number, mat: THREE.Material, p: [nu
   place(mesh(new THREE.BoxGeometry(w, h, d), mat, { ink }), p, r);
 
 // ---------------- painted textures ----------------
-const tex = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, rep: [number, number] = [1, 1]) => {
+export const tex = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, rep: [number, number] = [1, 1]) => {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const c = cv.getContext("2d")!; draw(c);
   const t = new THREE.CanvasTexture(cv);

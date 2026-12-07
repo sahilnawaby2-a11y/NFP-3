@@ -4,11 +4,18 @@ import { useFrame, useThree } from "@react-three/fiber";
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { BUILD, SceneId } from "./scenes";
+import { BUILD, SceneId, SceneOpt } from "./scenes";
+import { BUILD2, SceneId2 } from "./scenes2";
 
-const World: React.FC<{ id: SceneId; t: number }> = ({ id, t }) => {
+export type AnyScene = SceneId | SceneId2;
+const ALL: Record<AnyScene, (o?: SceneOpt) => ReturnType<(typeof BUILD)["street"]>> = { ...BUILD, ...BUILD2 };
+
+const World: React.FC<{ id: AnyScene; t: number; opt?: SceneOpt }> = ({ id, t, opt }) => {
   const { gl, camera } = useThree();
-  const W = useMemo(() => BUILD[id](), [id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const box = useMemo<SceneOpt>(() => ({ ...opt }), [id]);
+  Object.assign(box, opt);
+  const W = useMemo(() => ALL[id](box), [id, box]);
   useLayoutEffect(() => {
     gl.toneMapping = THREE.NoToneMapping;
     gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -32,14 +39,14 @@ const useFontsReady = () => {
   return ok;
 };
 
-export const Heist3D: React.FC<{ id: SceneId; t: number }> = ({ id, t }) => {
+export const Heist3D: React.FC<{ id: AnyScene; t: number; opt?: SceneOpt }> = ({ id, t, opt }) => {
   const { width, height } = useVideoConfig();
   const ok = useFontsReady();
   return (
     <AbsoluteFill style={{ background: "#0b0f22" }}>
       {ok && (
         <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true, powerPreference: "high-performance", stencil: false }} camera={{ fov: 40, near: 0.05, far: 900 }}>
-          <World id={id} t={t} />
+          <World id={id} t={t} opt={opt} />
         </ThreeCanvas>
       )}
     </AbsoluteFill>
@@ -47,8 +54,8 @@ export const Heist3D: React.FC<{ id: SceneId; t: number }> = ({ id, t }) => {
 };
 
 /** stills for approval: one [scene, time] per frame */
-export const H3D_STILLS: [SceneId, number][] = [["street", 0.2], ["street", 4.7], ["street", 8.4], ["guard", 20.6], ["guard", 22.9], ["spray", 32.2], ["spray", 35.7], ["woods", 37.9], ["woods", 40.0]];
-export const Heist3DStills: React.FC<{ stills?: [SceneId, number][] }> = ({ stills = H3D_STILLS }) => {
+export const H3D_STILLS: [AnyScene, number][] = [["street", 0.2], ["street", 4.7], ["street", 8.4], ["guard", 20.6], ["guard", 22.9], ["spray", 32.2], ["spray", 35.7], ["woods", 37.9], ["woods", 40.0]];
+export const Heist3DStills: React.FC<{ stills?: [AnyScene, number][] }> = ({ stills = H3D_STILLS }) => {
   const f = useCurrentFrame();
   const [id, t] = stills[Math.min(f, stills.length - 1)];
   return <Heist3D key={id} id={id} t={t} />;
