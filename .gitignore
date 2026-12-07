@@ -3,3 +3,5 @@ out
 .env
 *.part.mp4
 .remotion
+videos/_search/
+videos/*/footage/cache/
