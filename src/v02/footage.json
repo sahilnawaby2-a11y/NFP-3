@@ -1,0 +1,82 @@
+{
+ "clips": {
+  "pyramid": {
+   "file": "v02/footage/pyramid.jpg",
+   "kind": "image",
+   "w": 2400,
+   "h": 1888,
+   "focus": [
+    0.641,
+    0.414
+   ],
+   "source": "wellcome",
+   "id": "wtm83vbp",
+   "title": "The Great Pyramid and the Great Sphinx. Photograph by Francis Frith, 1858.",
+   "page": "https://wellcomecollection.org/works/aedm3cne",
+   "author": "Francis Frith",
+   "year": 1858,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "https://creativecommons.org/share-your-work/public-domain/pdm/",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "The Great Pyramid and the Great Sphinx. Photograph by Francis Frith, 1858. · Francis Frith · Wellcome Collection · Public domain",
+   "shot": "great-pyramid-of-giza-image"
+  },
+  "roberts": {
+   "file": "v02/footage/roberts.jpg",
+   "kind": "image",
+   "w": 2400,
+   "h": 1518,
+   "focus": [
+    0.5,
+    0.489
+   ],
+   "source": "wellcome",
+   "id": "cuy8drup",
+   "title": "Pyramids at Gîza, Egypt. Coloured lithograph by Louis Haghe after David Roberts, 1848.",
+   "page": "https://wellcomecollection.org/works/fbjqqezk",
+   "author": "David Roberts",
+   "year": 1848,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "https://creativecommons.org/share-your-work/public-domain/pdm/",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Pyramids at Gîza, Egypt. Coloured lithograph by Louis Haghe after David Roberts, 1848. · David Roberts · Wellcome Collection · Public domain",
+   "shot": "great-pyramid-of-giza-image"
+  },
+  "nile": {
+   "file": "v02/footage/nile.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2560,
+   "focus": [
+    0.344,
+    0.421
+   ],
+   "source": "nasa",
+   "id": "iss032e009123",
+   "title": "Earth Observation",
+   "page": "https://images.nasa.gov/details/iss032e009123",
+   "author": "",
+   "year": 2012,
+   "licence": {
+    "code": "gov",
+    "name": "Public domain (NASA)",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Earth Observation · NASA · Public domain (NASA)",
+   "shot": "great-pyramid-of-giza-image"
+  }
+ }
+}
