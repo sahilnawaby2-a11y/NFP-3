@@ -20,6 +20,7 @@ import { FootageReelComps } from "./footage-starter/FootageReel";
 import { KitV3Compositions } from "./styles/kit-v3";
 import { V01, V01Look, V01_LOOK_SECONDS } from "./v01/Video";
 import { V02, V02Look, V02_FRAMES, V02_LOOK } from "./v02/Video";
+import { V03, V03Look, V03_FRAMES, V03_LOOK } from "./v03/Video";
 import { FPS as V01_FPS, TOTAL_FRAMES as V01_FRAMES } from "./v01/timing";
 
 // Every video = one <Composition>. The style demos below are the reference films / starter templates (see STYLES.md).
@@ -73,6 +74,9 @@ import { V02, V02Look, V02_FRAMES, V02_LOOK } from "./v02/Video"; <V01 /> */}
       <Composition id="V02-PyramidReceipt" component={V02} durationInFrames={V02_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="V02-PyramidReceipt-Silent" component={V02} defaultProps={{ silent: true }} durationInFrames={V02_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="V02-PyramidReceipt-Look" component={V02Look} durationInFrames={V02_LOOK.length} fps={30} width={1080} height={1920} defaultProps={{ times: V02_LOOK }} />
+      <Composition id="V03-AntwerpHeist" component={V03} durationInFrames={V03_FRAMES} fps={30} width={1920} height={1080} />
+      <Composition id="V03-AntwerpHeist-Silent" component={V03} defaultProps={{ silent: true }} durationInFrames={V03_FRAMES} fps={30} width={1920} height={1080} />
+      <Composition id="V03-AntwerpHeist-Look" component={V03Look} durationInFrames={V03_LOOK.length} fps={30} width={1920} height={1080} defaultProps={{ times: V03_LOOK }} />
       <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>
   );

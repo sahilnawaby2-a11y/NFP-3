@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node tools/fish-tts.mjs takes <lines.txt> <outDir> [--voice ID] [--model s2.1-pro-free] [--speed 1.1] [--takes 2]
-//   node tools/fish-tts.mjs build <lines.txt> <outDir> <words.json> [--gap 0.22] [--pick 1,2,1,...]
+//   node tools/fish-tts.mjs build <lines.txt> <outDir> <words.json> [--gap 0.22] [--gaps 0.3,0.8,...] [--pick 1,2,1,...]
 //
 // lines.txt: one sentence per line; tokens "tts|display" (tts = what the voice says, display = caption word).
 //   e.g.  Order date: around twenty-five-sixty|2560 B.C.|BC.
@@ -22,6 +22,8 @@ const MODEL = opt("model", "s2.1-pro-free");
 const SPEED = +opt("speed", "1.1");
 const TAKES = +opt("takes", "2");
 const GAP = +opt("gap", "0.22");
+const GAPS = (opt("gaps", "") || "").split(",").filter(Boolean).map(Number); // per-line gap after line i (overrides --gap)
+const gapAfter = (i) => (Number.isFinite(GAPS[i]) ? GAPS[i] : GAP);
 const SR = 44100;
 
 const lines = fs.readFileSync(linesFile, "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -119,14 +121,14 @@ if (mode === "takes") {
         c += d;
       });
     });
-    t += b - a + GAP;
+    t += b - a + gapAfter(si);
   }
   // join: lead-in silence + clips + gaps
   const list = path.join(tmp, "list.txt");
-  const sil = path.join(tmp, "gap.wav"), lead = path.join(tmp, "lead.wav");
-  execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", `anullsrc=r=${SR}:cl=mono`, "-t", String(GAP), sil]);
+  const lead = path.join(tmp, "lead.wav");
+  const silFor = (g) => { const f = path.join(tmp, `gap-${g}.wav`); if (!fs.existsSync(f)) execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", `anullsrc=r=${SR}:cl=mono`, "-t", String(g), f]); return f; };
   execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", `anullsrc=r=${SR}:cl=mono`, "-t", "0.08", lead]);
-  fs.writeFileSync(list, [lead, ...parts.flatMap((p, i) => (i ? [sil, p.wav] : [p.wav]))].map((f) => `file '${path.resolve(f)}'`).join("\n"));
+  fs.writeFileSync(list, [lead, ...parts.flatMap((p, i) => (i ? [silFor(gapAfter(i - 1)), p.wav] : [p.wav]))].map((f) => `file '${path.resolve(f)}'`).join("\n"));
   const nw = path.join(outDir, "narration.wav");
   execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", list, "-c:a", "pcm_s16le", nw]);
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", nw, "-b:a", "192k", nw.replace(/\.wav$/, ".mp3")]);
