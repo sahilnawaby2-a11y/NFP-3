@@ -5,12 +5,13 @@
 //   spray   31 – 36.6 a thief blinds the heat/motion sensor with a can of hairspray
 //   woods   36.6 – 41 the trash bags in the woods, the half-eaten sandwich, the police officer
 import * as THREE from "three";
-import { Char, THIEF, GUARD, COP } from "./char";
+import { Card2D, THIEF2, THIEF2B, GUARD2, COP2 } from "./cast2d";
 import {
   toon, flat, mesh, place, box, V, mix, clamp, ease, easeOut, easeBack, ramp, hash, camAt, CamKey,
   cobbleTex, stoneTex, facadeTex, facadeGlow, strataTex, concreteTex, tileFloorTex, grassTex, signTex, glow, puffTex,
 } from "./kit";
 
+const blinkAt = (t: number, i: number) => ((Math.floor(t * 30) + i * 17) % 83 < 3 ? 1 : 0);
 export type SceneId = "street" | "guard" | "spray" | "woods";
 export type Built = { scene: THREE.Scene; update: (t: number) => { p: THREE.Vector3; q: THREE.Vector3; fov: number } };
 
@@ -146,28 +147,6 @@ const diamond = (col = "#bfefff") => {
   m.scale.set(1, 0.8, 1);
   return m;
 };
-const sack = (col = "#4a3a2c") => {
-  const g = new THREE.Group();
-  g.add(place(mesh(new THREE.SphereGeometry(0.22, 18, 14), toon(col), { ink: 0.012 }), [0, -0.26, 0], [0, 0, 0], [1, 1.1, 0.9]));
-  g.add(place(mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.12, 10), toon(col), { ink: 0.01 }), [0, -0.05, 0]));
-  return g;
-};
-const sprayCan = () => {
-  const g = new THREE.Group();
-  g.add(place(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 18), toon("#e0457a"), { ink: 0.01 }), [0, 0.1, 0.05]));
-  g.add(place(mesh(new THREE.CylinderGeometry(0.071, 0.071, 0.08, 18), toon("#f6e7a8")), [0, 0.12, 0.05]));
-  g.add(place(mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.06, 18), toon("#c9ced9"), { ink: 0.008 }), [0, 0.28, 0.05]));
-  g.add(place(mesh(new THREE.BoxGeometry(0.04, 0.05, 0.05), toon("#ffffff"), { ink: 0.006 }), [0, 0.33, 0.07]));
-  return g;
-};
-const flashlight = () => {
-  const g = new THREE.Group();
-  g.add(place(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.26, 12), toon("#2a2d36"), { ink: 0.008 }), [0, 0, 0.1], [Math.PI / 2, 0, 0]));
-  g.add(place(mesh(new THREE.CylinderGeometry(0.065, 0.045, 0.08, 12), toon("#2a2d36"), { ink: 0.008 }), [0, 0, 0.26], [Math.PI / 2, 0, 0]));
-  g.add(place(new THREE.Mesh(new THREE.CircleGeometry(0.058, 16), flat("#fff3c4")), [0, 0, 0.301]));
-  return g;
-};
-
 // ================= STREET =================
 const buildStreet = (): Built => {
   const S = new THREE.Scene();
@@ -240,9 +219,7 @@ const buildStreet = (): Built => {
   S.add(place(car, [9.5, 0, 2.3]));
   S.add(place(mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.9, 14), toon("#3d6b4f"), { ink: 0.02 }), [-11, 0.6, -2.9]));
   // the thief with his bag
-  const thief = new Char(THIEF, S);
-  thief.hold(0, sack());
-  const tF = (t: number) => t * 30;
+  const thief = new Card2D(THIEF2, S, 4, 1600, "#d3d8f4");
   const keys: CamKey[] = [
     [0.0, [-17, 4.2, 9.0], [-3, 2.2, -1], 38],
     [2.8, [-10.5, 2.2, 8.6], [-4.2, 1.3, 1.0], 34],
@@ -260,15 +237,19 @@ const buildStreet = (): Built => {
       const x2 = t > 5.4 ? x + (t - 5.4) * 1.7 : x;
       const lookBack = ease(ramp(t, 3.9, 4.4)) * (1 - ease(ramp(t, 5.2, 5.6)));
       const shh = ease(ramp(t, 4.2, 4.55)) * (1 - ease(ramp(t, 5.1, 5.4)));
+      const c = camAt(keys, t, 0.03, 2), hc = thief.head[1], moving = !stop;
+      const sack: [number, number] = [150, 640];
       thief.set({
-        x: x2, z: 1.1, yaw: Math.PI / 2 - lookBack * 0.9, walk: tF(t) * 0.26, amp: stop ? 0 : 1, tiptoe: 1,
-        lean: 0.14, armL: [0.25, 0.25], armR: [mix(0.4, 2.55, shh), mix(0.3, -0.15, shh), mix(0, 0.6, shh)],
-        head: [lookBack * 0.55 + Math.sin(t * 2.2) * 0.12 * (1 - lookBack), -0.05, 0], look: [lookBack * 0.7, 0], expr: lookBack > 0.5 ? "smug" : "sneaky",
-        blink: (Math.floor(t * 30) % 97) < 3 ? 1 : 0,
+        x: x2, z: 1.1,
+        fo: { mode: moving ? "stroll" : "stand", phase: t * 7, expr: lookBack > 0.5 ? "smug" : "stern", facing: lookBack > 0.5 ? 0 : 1, look: lookBack > 0.5 ? 0 : 0.7,
+          blink: blinkAt(t, 1), tilt: moving ? 4 : 0,
+          hands: [sack, shh > 0.3 ? [318, hc + 50] : null], items: ["grip", shh > 0.3 ? "point" : null] },
+        extras: [{ k: "sack", at: sack }],
       });
+      thief.face(c.p);
       const blink = Math.floor(t * 2) % 2 === 0;
       for (const l of leds) l.visible = blink;
-      return camAt(keys, t, 0.03, 2);
+      return c;
     },
   };
 };
@@ -314,17 +295,17 @@ const buildGuard = (): Built => {
   for (const z of [-3, 0.5]) S.add(place(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.3), flat("#fffbea")), [0, 3.58, z]));
   point(S, "#fff3d6", 24, [0, 3.2, -1.2], 10, false);
   // the guard in the doorway, flashlight in hand, coffee left
-  const guard = new Char(GUARD, S);
-  guard.hold(1, place(flashlight(), [0, -0.05, 0.05], [-Math.PI / 2, 0, 0]));
+  const guard = new Card2D(GUARD2, S, 5, 2400);
+  // the coffee cup he drops (3D once it leaves his hand)
   const cup = new THREE.Group();
-  cup.add(place(mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.18, 14), toon("#f3efe4"), { ink: 0.01 }), [0, 0.0, 0.1]));
-  cup.add(place(mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.05, 14), toon("#8a5a3a")), [0, 0.0, 0.1]));
-  guard.hold(0, cup);
+  cup.add(place(mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.13, 14), toon("#f3efe4"), { ink: 0.008 }), [0, 0, 0]));
+  cup.add(place(mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.035, 14), toon("#8a5a3a")), [0, 0.05, 0]));
+  S.add(cup);
   const keys: CamKey[] = [
     [17.6, [0.4, 1.45, 3.6], [0, 1.45, -5], 44],
-    [19.9, [0.1, 1.55, 0.6], [0, 1.62, -5.2], 34],
-    [20.3, [0.08, 1.6, 0.25], [0, 1.66, -5.2], 30],
-    [21.4, [0.05, 1.6, 0.2], [0, 1.66, -5.2], 30],
+    [19.9, [0.1, 1.45, 0.2], [0, 1.4, -5.2], 34],
+    [20.3, [0.08, 1.42, -1.4], [0, 1.4, -5.2], 34],
+    [21.4, [0.05, 1.42, -1.5], [0, 1.4, -5.2], 34],
     [22.5, [1.6, 1.7, 0.6], [-4, 1.4, -1.6], 46],
     [23.4, [1.8, 1.75, 0.4], [-4, 1.35, -1.4], 44],
   ];
@@ -337,14 +318,26 @@ const buildGuard = (): Built => {
       const shock = easeBack(ramp(t, 19.95, 20.3));
       const jump = Math.max(0, Math.sin(clamp((t - 20.0) / 0.4) * Math.PI)) * 0.25;
       const turn = ease(ramp(t, 21.6, 22.4));
+      const c = camAt(keys, t, 0.012, 5), hc = guard.head[1], up = shock > 0.05;
+      const gz = mix(-7.4, -4.7, easeOut(walkIn));
       guard.set({
-        x: 0.05, z: mix(-7.4, -4.7, easeOut(walkIn)) - jump * 0.3, y: jump, yaw: -turn * 0.6,
-        walk: t * 8, amp: t < 19.5 ? 1 : 0, lean: -shock * 0.12,
-        armL: [mix(0.9, 2.5, shock), mix(0.15, 0.7, shock), 0], armR: [mix(0.7, 2.4, shock), mix(0.15, 0.75, shock), 0],
-        head: [-turn * 0.5, -shock * 0.06, 0], look: [-turn * 0.8, 0], expr: t > 19.95 ? "shock" : "neutral", squash: -shock * 0.04 + (t > 19.95 && t < 20.05 ? 0.06 : 0),
-        blink: t < 19.9 && (Math.floor(t * 30) % 71) < 3 ? 1 : 0,
+        x: 0.05, z: gz, y: jump,
+        fo: { mode: t < 19.5 ? "stroll" : "stand", phase: t * 7, expr: t > 19.95 ? "shock" : "neutral", blink: t < 19.9 ? blinkAt(t, 2) : 0,
+          facing: turn > 0.5 ? -1 : 0, look: -turn, tilt: -shock * 3,
+          hands: up ? [[mix(170, 120, shock), mix(560, hc - 20, shock)], [mix(430, 480, shock), mix(560, hc - 20, shock)]] : [[170, 560], null],
+          items: up ? ["fist", "fist"] : ["grip", null] },
+        extras: t < 20.0 ? [{ k: "cup", at: [170, 548] }] : [],
       });
-      cup.visible = t < 20.05;
+      guard.face(c.p);
+      // the cup: flies up out of his hand on the jump and lands on the floor
+      const ft = t - 20.0;
+      cup.visible = ft > 0;
+      if (ft > 0) {
+        const k = Math.min(ft, 0.75);
+        cup.position.set(0.05 - 0.28 - k * 0.9, 1.0 + 2.6 * k - 4.9 * k * k + jump, gz + 0.2 + k * 0.6);
+        if (ft > 0.75) cup.position.y = 0.06;
+        cup.rotation.set(Math.min(ft, 0.75) * 9, 0, ft > 0.75 ? Math.PI / 2 : Math.min(ft, 0.75) * 6);
+      }
       return camAt(keys, t, 0.012, 5);
     },
   };
@@ -388,15 +381,14 @@ const buildSpray = (): Built => {
     S.add(s); puffs.push(s);
   }
   // the thief (and his partner, waiting at the back)
-  const thief = new Char(THIEF, S);
-  const can = sprayCan(); thief.hold(1, place(can, [0, -0.02, 0.06], [Math.PI, 0, 0]));
-  const buddy = new Char({ ...THIEF, stripes: undefined, shirt: "#3a3550", hatCol: "#3a2f2a", stout: 1.1 }, S);
+  const thief = new Card2D(THIEF2, S, 4, 2000, "#d6daf2");
+  const buddy = new Card2D(THIEF2B, S, 7, 1400, "#c9cdea");
   const keys: CamKey[] = [
     [30.9, [-4.6, 1.25, 0.6], [0.6, 1.2, -1.8], 42],
     [33.6, [-4.2, 1.35, -0.9], [-0.5, 1.6, -2.2], 40],
-    [35.0, [-3.5, 1.5, -1.55], [-0.75, 1.85, -2.3], 36],
-    [36.0, [-3.2, 1.65, -1.6], [-0.75, 1.95, -2.35], 36],
-    [36.8, [-3.1, 1.68, -1.65], [-0.75, 1.96, -2.35], 35],
+    [35.0, [-3.9, 1.35, -1.3], [-0.75, 1.5, -2.3], 38],
+    [36.0, [-3.5, 1.4, -1.45], [-0.75, 1.6, -2.35], 37],
+    [36.8, [-3.4, 1.42, -1.5], [-0.75, 1.62, -2.35], 36],
   ];
   return {
     scene: S,
@@ -405,14 +397,17 @@ const buildSpray = (): Built => {
       const reach = ease(ramp(t, 33.7, 34.6));
       const spray = ramp(t, 35.1, 36.4);
       const spraying = t > 35.1 && t < 36.4;
+      const c = camAt(keys, t, 0.015, 7), hc = thief.head[1];
+      const hand: [number, number] = [mix(170, 150, reach), mix(560, hc - 150, reach)], ang = -0.55 * reach;
       thief.set({
-        x: mix(2.8, -0.7, inn), z: mix(-1.5, -1.85, inn), yaw: mix(-Math.PI / 2, -Math.PI, ease(ramp(t, 33.2, 33.9))),
-        walk: t * 7.5, amp: t < 33.4 ? 1 : 0, tiptoe: 1 + reach * 1.6, lean: mix(0.16, -0.1, reach),
-        armL: [mix(0.3, 0.5, reach), mix(0.3, 0.45, reach)], armR: [mix(0.5, 2.3, reach), mix(0.2, 0.05, reach)],
-        head: [mix(-0.5, 0, ease(ramp(t, 32.6, 33.8))), -reach * 0.42, 0], look: [t < 33.2 ? -0.7 : 0, 0.8 * reach], expr: spraying ? "focus" : t > 36.4 ? "smug" : "sneaky",
-        blink: (Math.floor(t * 30) % 83) < 3 ? 1 : 0,
+        x: mix(2.8, -0.7, inn), z: mix(-1.5, -1.85, inn), y: reach * 0.04,
+        fo: { mode: t < 33.4 ? "stroll" : "stand", phase: t * 7, expr: spraying ? "stern" : t > 36.4 ? "smug" : "stern", facing: reach > 0.3 ? -1 : 0,
+          look: -0.5 * reach, lookY: -0.9 * reach, blink: blinkAt(t, 3), headTilt: -6 * reach,
+          hands: [hand, null], items: ["grip", null] },
+        extras: reach > 0.05 ? [{ k: "spray", at: hand, ang }] : [],
       });
-      buddy.set({ x: 2.7, z: -1.0, yaw: -1.25, expr: "worried", armL: [0.5, 0.3], armR: [0.5, 0.3], head: [0.3, -0.25, 0], look: [0.6, 0.7], blink: (Math.floor(t * 30) % 67) < 3 ? 1 : 0 });
+      buddy.set({ x: 2.7, z: -1.0, fo: { mode: "stand", expr: "nervous", facing: -1, look: -0.8, blink: blinkAt(t, 5) } });
+      thief.face(c.p); buddy.face(c.p);
       // the sensor: armed (cone + blinking LED) until the mist covers the lens
       const blind = clamp((t - 35.4) / 0.8);
       coneMat.opacity = 0.12 * (1 - blind) * (0.85 + 0.15 * Math.sin(t * 9));
@@ -421,8 +416,7 @@ const buildSpray = (): Built => {
       (led.material as THREE.MeshBasicMaterial).color.set(blind > 0.9 ? "#3aff8a" : "#ff3355");
       (fogDisc.material as THREE.MeshBasicMaterial).opacity = 0.7 * blind;
       // mist: puffs leave the nozzle toward the lens, grow and drift
-      thief.root.updateMatrixWorld(true);
-      const noz = can.localToWorld(V(0, 0.34, 0.1));
+      const noz = thief.cardToWorld([hand[0] + 90 * Math.sin(ang), hand[1] - 90 * Math.cos(ang)]);
       const lens = sensor.localToWorld(V(0, -0.06, 0.4));
       puffs.forEach((s, i) => {
         const born = 35.1 + i * 0.05, age = t - born;
@@ -432,7 +426,7 @@ const buildSpray = (): Built => {
         s.scale.setScalar(0.1 + k * 0.32 + age * 0.08);
         (s.material as THREE.SpriteMaterial).opacity = Math.max(0, 0.32 * (1 - clamp((age - 0.8) / 1.4)));
       });
-      return camAt(keys, t, 0.015, 7);
+      return c;
     },
   };
 };
@@ -506,12 +500,7 @@ const buildWoods = (): Built => {
   const sw = sandwich(); place(sw, [0.55, 0.01, 0.45], [0, -0.5, 0], 1); S.add(sw);
   const swGlow = place(glow("#fff2b8", 0.9, 0), [0.55, 0.12, 0.45]); S.add(swGlow);
   // the police officer, kneeling with a magnifying glass
-  const cop = new Char(COP, S);
-  const mag = new THREE.Group();
-  mag.add(place(mesh(new THREE.TorusGeometry(0.13, 0.024, 10, 28), toon("#2a2d36"), { ink: 0.008 }), [0, -0.33, 0]));
-  mag.add(place(new THREE.Mesh(new THREE.CircleGeometry(0.12, 24), new THREE.MeshBasicMaterial({ color: "#cfe9ff", transparent: true, opacity: 0.3, side: THREE.DoubleSide })), [0, -0.33, 0]));
-  mag.add(place(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.2, 8), toon("#7a4a2a"), { ink: 0.008 }), [0, -0.12, 0]));
-  cop.hold(1, mag);
+  const cop = new Card2D(COP2, S, 6, 2400);
   const keys: CamKey[] = [
     [36.5, [3.8, 2.4, 5.2], [-0.2, 0.7, -0.6], 40],
     [38.1, [2.6, 1.5, 3.6], [0.25, 0.65, -0.2], 36],
@@ -525,14 +514,19 @@ const buildWoods = (): Built => {
       // the officer kneels by the bags (36.6-37.7), on "caught" (37.72) the double take, then leans in with the glass to the sandwich
       const take = easeBack(ramp(t, 37.6, 37.95));
       const lean = ease(ramp(t, 38.4, 39.4));
+      const c = camAt(keys, t, 0.01, 9), hc = cop.head[1];
+      const hand: [number, number] = [mix(420, 455, lean), mix(600, 640, lean)];
+      // kneeling in the grass: the card stands low, the ground hides his legs
       cop.set({
-        x: 0.22, z: -0.2, y: -0.32, yaw: 0.6, lean: 0.22 + lean * 0.15, squash: 0.04,
-        armL: [mix(0.6, 1.0, take), mix(0.3, 0.6, take)], armR: [mix(0.8, 1.45, lean), mix(0.25, -0.05, lean), 0],
-        head: [lean * 0.15, 0.15 + lean * 0.35 - take * 0.15, 0], look: [0, -0.6 * lean], expr: t > 37.6 ? (lean > 0.5 ? "focus" : "shock") : "neutral",
-        blink: (Math.floor(t * 30) % 79) < 3 ? 1 : 0, bob: Math.sin(t * 2.2) * 0.01,
+        x: 0.2, z: -0.25, y: -0.62,
+        fo: { mode: "stand", expr: t > 37.6 ? (lean > 0.5 ? "stern" : "shock") : "neutral", lookY: 0.9 * lean, look: 0.3 * lean, facing: lean > 0.5 ? 1 : 0,
+          blink: blinkAt(t, 4), tilt: 5 * lean, headTilt: 4 * lean - 3 * take,
+          hands: [take > 0.2 && lean < 0.5 ? [150, hc + 20] : null, hand], items: [take > 0.2 && lean < 0.5 ? "point" : null, "grip"] },
+        extras: [{ k: "glass", at: hand, ang: 0.25 }],
       });
+      cop.face(c.p);
       swGlow.material.opacity = 0.35 * ease(ramp(t, 39.4, 39.9));
-      return camAt(keys, t, 0.01, 9);
+      return c;
     },
   };
 };

@@ -38,7 +38,7 @@ export const flat = (color: string, o: { opacity?: number; additive?: boolean; m
 
 // ---------------- ink outline (inverted hull) ----------------
 const INKS = new Map<number, THREE.ShaderMaterial>();
-export const inkMat = (w: number, color = "#16121c") => {
+export const inkMat = (w: number, color = "#241726") => {
   const k = Math.round(w * 10000);
   let m = INKS.get(k);
   if (!m) {
