@@ -139,14 +139,14 @@ const buildCrew = (o: SceneOpt = {}): Built => {
   spots.forEach((g) => S.add(g));
   point(S, "#ffe9c4", 6, [0, 3.2, 1], 9, false);
   const keys = o.keys ?? [[0, [0, 1.5, 6], [0, 1.2, -1], 40]];
-  const on = [cueOf(o, "c0"), cueOf(o, "c1", 3), cueOf(o, "c2", 6), cueOf(o, "c3", 9)], all = cueOf(o, "all", 12), rem = cueOf(o, "remember", 14);
+  const on = [cueOf(o, "c0"), cueOf(o, "c1", 3), cueOf(o, "c2", 6), cueOf(o, "c3", 9)], all = cueOf(o, "all", 12), rem = cueOf(o, "remember", 14), three = cueOf(o, "three", 1e9), konly = cueOf(o, "konly", 1e9);
   return {
     scene: S,
     update: (t) => {
       const c = camAt(o.keys ?? keys, t, 0.012, 8);
-      const act = t >= rem ? 3 : t >= all ? -1 : on.reduce((a, s, i) => (t >= s - 0.1 ? i : a), -2);
+      const act = t >= konly ? 2 : t >= three ? -3 : t >= rem ? 3 : t >= all ? -1 : on.reduce((a, s, i) => (t >= s - 0.1 ? i : a), -2);
       cards.forEach((cd, i) => {
-        const lit = act === -2 ? 0.7 : act === -1 ? 1 : i === act ? 1 : 0.32;
+        const lit = act === -3 ? (i === 2 ? 0.32 : 1) : act === -2 ? 0.7 : act === -1 ? 1 : i === act ? 1 : 0.32;
         (cd.mesh.material as THREE.MeshBasicMaterial).color.setScalar(lit);
         (spots[i].material as THREE.SpriteMaterial).opacity = i === act ? 0.55 : 0;
         (pools[i].material as THREE.MeshBasicMaterial).opacity = i === act ? 0.22 : 0;
@@ -303,13 +303,13 @@ const buildBoxes = (o: SceneOpt = {}): Built => {
   const thief = new Card2D(THIEF2, S, 4, 2000, "#ffffff");
   const buddy = new Card2D(THIEF2B, S, 7, 1800, "#ffffff");
   const keys = o.keys ?? [[0, [0, 1.5, 3.5], [0, 1.3, -2], 40]];
-  const s0 = cueOf(o, "open0", 1), rate = cueOf(o, "rate", 2.5), fast = cueOf(o, "fast", 1e9);
+  const s0 = cueOf(o, "open0", 1), rate = cueOf(o, "rate", 2.5), fast = cueOf(o, "fast", 1e9), cap = cueOf(o, "max", 1e9), rate2 = cueOf(o, "rate2", rate * 4);
   return {
     scene: S,
     update: (t) => {
       const c = camAt(o.keys ?? keys, t, 0.012, 7), hc = thief.head[1];
       // how many are open: steady, then faster after `fast`
-      const n = t < s0 ? 0 : t < fast ? (t - s0) * rate : (fast - s0) * rate + (t - fast) * rate * 4;
+      const n = Math.min(cap, t < s0 ? 0 : t < fast ? (t - s0) * rate : (fast - s0) * rate + (t - fast) * rate2);
       order.forEach((idx, j) => {
         const p = clamp(n - j);
         doors[idx].rotation.y = -1.7 * easeBack(p) - (p > 0.99 ? hash(idx) * 0.4 : 0);

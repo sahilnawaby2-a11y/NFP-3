@@ -258,7 +258,7 @@ const buildStreet = (o: SceneOpt = {}): Built => {
 };
 
 // ================= GUARD (Monday morning, the door is open) =================
-const buildGuard = (): Built => {
+const buildGuard = (o: SceneOpt = {}): Built => {
   const S = new THREE.Scene();
   S.background = new THREE.Color("#1d2030");
   S.add(new THREE.HemisphereLight("#d9e2ff", "#4a4a52", 1.2));
@@ -321,7 +321,7 @@ const buildGuard = (): Built => {
       const shock = easeBack(ramp(t, 19.95, 20.3));
       const jump = Math.max(0, Math.sin(clamp((t - 20.0) / 0.4) * Math.PI)) * 0.25;
       const turn = ease(ramp(t, 21.6, 22.4));
-      const c = camAt(keys, t, 0.012, 5), hc = guard.head[1], up = shock > 0.05;
+      const c = camAt(o.keys ?? keys, t, 0.012, 5), hc = guard.head[1], up = shock > 0.05;
       const gz = mix(-7.4, -4.7, easeOut(walkIn));
       guard.set({
         x: 0.05, z: gz, y: jump,
@@ -513,7 +513,7 @@ const buildWoods = (o: SceneOpt = {}): Built => {
   ];
   if (o.dump) {
     // night before: the car with an open boot, Speedy throws the last bag, looks around
-    cop.mesh.visible = cop.shadow.visible = false; swGlow.visible = false;
+    cop.mesh.visible = cop.shadow.visible = false; swGlow.visible = false; sw.visible = false;
     S.background = new THREE.Color("#1a2340");
     const car = place(new THREE.Group(), [3.0, 0, -1.4], [0, -0.5, 0]);
     car.add(box(3.4, 0.7, 1.5, toon("#3d4f6e"), [0, 0.55, 0], 0.025));
@@ -536,9 +536,9 @@ const buildWoods = (o: SceneOpt = {}): Built => {
         const wind = ease(ramp(t, th - 0.6, th)), k = clamp((t - th) / 0.55);
         const look = Math.sin(t * 2.6) * (t > th + 0.6 ? 1 : 0.3);
         speedy.set({ x: 1.3, z: -0.5, fo: { mode: "stand", expr: "nervous", facing: t > th + 0.6 ? (look > 0 ? 1 : -1) : -1, look: t > th + 0.6 ? look : -0.6, blink: blinkAt(t, 5), tilt: -6 * wind,
-          hands: t < th ? [[mix(200, 120, wind), mix(520, hc - 40, wind)], [mix(400, 330, wind), mix(520, hc - 40, wind)]] : [null, null], items: t < th ? ["grip", "grip"] : [null, null] } });
+          hands: t < th ? [wind > 0.05 ? [mix(200, 120, wind), mix(520, hc - 40, wind)] : null, [mix(450, 330, wind), mix(600, hc - 40, wind)]] : [null, null], items: t < th ? [wind > 0.05 ? "grip" : null, "grip"] : [null, null] } });
         speedy.face(c.p);
-        const hw = speedy.cardToWorld([240, 480]);
+        const hw = speedy.cardToWorld([mix(470, 240, wind), mix(640, 480, wind)]);
         if (t < th) { fly.position.copy(hw).add(V(0, -0.35, 0)); fly.rotation.set(0, 0, 0); }
         else { fly.position.set(mix(hw.x, -0.6, k), Math.max(0, mix(hw.y - 0.35, 0, k) + 1.6 * Math.sin(k * Math.PI)), mix(hw.z, -0.4, k)); fly.rotation.set(k * 3, 0, k * 2); }
         return c;
@@ -551,7 +551,7 @@ const buildWoods = (o: SceneOpt = {}): Built => {
       // the officer kneels by the bags (36.6-37.7), on "caught" (37.72) the double take, then leans in with the glass to the sandwich
       const take = easeBack(ramp(t, 37.6, 37.95));
       const lean = ease(ramp(t, 38.4, 39.4));
-      const c = camAt(keys, t, 0.01, 9), hc = cop.head[1];
+      const c = camAt(o.keys ?? keys, t, 0.01, 9), hc = cop.head[1];
       const hand: [number, number] = [mix(420, 455, lean), mix(600, 640, lean)];
       // kneeling in the grass: the card stands low, the ground hides his legs
       cop.set({
