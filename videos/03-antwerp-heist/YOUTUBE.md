@@ -1,0 +1,32 @@
+# Blueprint Files 001 · The Antwerp Diamond Heist — YouTube upload kit
+
+**Length:** 8:46 (the last 8 s are quiet, room for the end-screen cards)
+
+## Chapters (paste into the description)
+```
+0:00 The heist of the century
+0:50 The most guarded street
+2:39 The man with an office
+4:00 The plan, layer by layer
+5:26 The weekend
+6:26 The sandwich
+7:26 The receipt
+```
+
+## Description (draft)
+In February 2003, thieves emptied 109 of 189 safe-deposit boxes in a vault two floors under Antwerp's Diamond Center, which was protected by ten layers of security. Most of those layers weren't broken. They were fooled. We draw the whole plan, layer by layer, from the guarded street down to the half-eaten sandwich that brought it all down.
+
+Notarbartolo's own account (the hidden camera, the nicknames, the $20M figure) is his claim and has not been proven. It is marked that way in the video.
+
+Sources:
+- Wikipedia, "Antwerp diamond heist"
+- Joshua Davis, "The Untold Story of the World's Biggest Diamond Heist", Wired, 12 March 2009
+- Scott Andrew Selby & Greg Campbell, *Flawless* (2010)
+- Guinness World Records, "Largest diamond heist"
+
+All visuals are drawn and animated (no real people are shown). Music and sound design are made with code. The narration voice was generated with Fish Audio.
+
+## Credits / audio
+- Music: code-made (videos/03-antwerp-heist/music, ep/audio.py), no licence needed
+- SFX: the kit's sfx-lib (made with code, plus Kenney CC0)
+- Voice: Fish Audio TTS
