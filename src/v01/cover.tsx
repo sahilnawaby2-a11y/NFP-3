@@ -1,7 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Img, Sequence, continueRender, delayRender, staticFile } from "remotion";
 import { FONT_NUM } from "../fonts";
-import { TopStoning } from "./new";
+import { Body, Head } from "./chars";
+import { Raiser, TopStoning } from "./new";
 
 // a heavy weight for the cover's small lines (loaded only here)
 const h = delayRender("cover font");
@@ -84,6 +85,72 @@ export const V01Cover: React.FC<CoverProps> = ({ line1, line2, red }) => {
       {/* channel mark */}
       <div style={{ position: "absolute", bottom: 330, width: "100%", textAlign: "center", fontFamily: "serif", letterSpacing: 8, fontSize: 30, color: "rgba(240,234,224,0.75)" }}>
         <span style={{ color: "#c81c22" }}>☾ </span>BLOODMOON
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ───────── v2: in the channel-grid style (one big cartoon face, three-line headline, red keyword, «real story» pill) ─────────
+export type Cover2Props = { top: string; red: string; bottom: string; hurt?: boolean };
+
+export const V01Cover2: React.FC<Cover2Props> = ({ top, red, bottom, hurt }) => {
+  const stones = [
+    [210, 790, 50, -30],
+    [880, 740, 44, 205],
+    [420, 700, 30, -15],
+    [700, 860, 36, 200],
+  ];
+  return (
+    <AbsoluteFill style={{ background: "#07070b", overflow: "hidden" }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <radialGradient id="c2glow" cx="0.5" cy="0.47" r="0.6">
+            <stop offset="0" stopColor="#a8361a" />
+            <stop offset="0.38" stopColor="#4a160d" />
+            <stop offset="1" stopColor="#07070b" />
+          </radialGradient>
+          <filter id="c2blur">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+        </defs>
+        <rect width={1080} height={1920} fill="url(#c2glow)" />
+        {/* the mob behind her, stones raised */}
+        <g opacity={0.95}>
+          <Raiser x={300} y={1010} s={0.7} seed="cv3" lift={0.9} />
+          <Raiser x={790} y={1000} s={0.72} seed="cv4" lift={0.95} />
+          <Raiser x={70} y={1060} s={1.0} seed="cv1" lift={1} />
+          <Raiser x={1010} y={1050} s={1.0} seed="cv2" lift={1} />
+        </g>
+        {/* stones in flight, with motion streaks towards her */}
+        {stones.map(([x, y, r, a], i) => (
+          <g key={i} transform={`translate(${x},${y}) rotate(${a})`}>
+            <path d={`M${-r * 4},${-r * 0.5} L0,${-r * 0.7} L0,${r * 0.7} L${-r * 4},${r * 0.5}Z`} fill="#c9c1b2" opacity={0.18} filter="url(#c2blur)" />
+            <ellipse cx={0} cy={0} rx={r} ry={r * 0.78} fill="#9e968a" stroke="#120e0c" strokeWidth={5} />
+            <path d={`M${-r * 0.5},${-r * 0.3} Q0,${-r * 0.7} ${r * 0.5},${-r * 0.35}`} stroke="#d2cabd" strokeWidth={5} fill="none" />
+          </g>
+        ))}
+        {/* her: big, frightened, looking at us */}
+        <g transform="translate(540,1250) scale(2.35)">
+          <Body kind="farkhunda" id="cvB" />
+          <Head kind={hurt ? "hurt" : "farkhunda"} id="cvH" e={{ brow: 1, eye: 1.25, mouth: hurt ? "open" : "o", tear: 1, look: [0, 0], blinkSeed: "cv" }} />
+        </g>
+      </svg>
+      {/* dark band behind the headline */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(4,4,8,0.95) 0%, rgba(4,4,8,0.7) 24%, rgba(4,4,8,0) 37%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.75) 100%)" }} />
+
+      {/* headline: white / RED / white */}
+      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", direction: "rtl", textShadow: "0 5px 0 rgba(0,0,0,0.9), 0 0 26px rgba(0,0,0,0.9)" }}>
+        <div style={{ fontFamily: "VazirBlack", fontSize: 84, color: "#f4f1ea", lineHeight: 1.2 }}>{top}</div>
+        <div style={{ fontFamily: FONT_NUM, fontSize: 190, color: "#e8262d", lineHeight: 1.05 }}>{red}</div>
+        <div style={{ fontFamily: "VazirBlack", fontSize: 84, color: "#f4f1ea", lineHeight: 1.2 }}>{bottom}</div>
+      </div>
+
+      {/* «real story» pill + channel */}
+      <div style={{ position: "absolute", bottom: 150, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+        <div style={{ direction: "rtl", fontFamily: "VazirBlack", fontSize: 38, color: "#fff", background: "#d21f26", padding: "6px 30px 10px", borderRadius: 40 }}>داستان واقعی</div>
+        <div style={{ fontFamily: "serif", letterSpacing: 6, fontSize: 28, color: "rgba(240,234,224,0.8)" }}>
+          <span style={{ color: "#d21f26" }}>☾ </span>BLOODMOON
+        </div>
       </div>
     </AbsoluteFill>
   );

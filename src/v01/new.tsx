@@ -218,7 +218,7 @@ export const HurtFace: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 /** 12b — «nobody stopped»: from the ground looking up, men raise stones over her against the smoky sky */
-const Raiser: React.FC<{ x: number; y: number; s: number; seed: string; lift: number }> = ({ x, y, s, seed, lift }) => {
+export const Raiser: React.FC<{ x: number; y: number; s: number; seed: string; lift: number }> = ({ x, y, s, seed, lift }) => {
   const f = useCurrentFrame();
   const bob = Math.sin(f / 5 + random(seed) * 6) * 0.08;
   const up = Math.min(1, lift + bob);

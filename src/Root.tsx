@@ -1,4 +1,4 @@
-import { V01Cover } from "./v01/cover";
+import { V01Cover, V01Cover2 } from "./v01/cover";
 import "./index.css";
 import "./fonts";
 import { Composition, Still } from "remotion";
@@ -71,6 +71,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="V01-Farkhunda-Look" component={V01Look} durationInFrames={V01_LOOK_SECONDS.length} fps={V01_FPS} width={1080} height={1920} defaultProps={{ times: V01_LOOK_SECONDS }} />
       <Still id="V01-Cover-A" component={V01Cover} width={1080} height={1920} defaultProps={{ line1: "یه دروغ", line2: "کافی بود...", red: 1 }} />
       <Still id="V01-Cover-B" component={V01Cover} width={1080} height={1920} defaultProps={{ line1: "سنگسارش کردن", line2: "جلوی پلیس", red: 1 }} />
+      <Still id="V01-Cover-C" component={V01Cover2} width={1080} height={1920} defaultProps={{ top: "فقط به خاطر", red: "یه دروغ", bottom: "سنگسارش کردن…" }} />
+      <Still id="V01-Cover-D" component={V01Cover2} width={1080} height={1920} defaultProps={{ top: "زنی که", red: "بی‌گناه", bottom: "سنگسار شد…", hurt: true }} />
       <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>
   );
