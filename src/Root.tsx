@@ -1,6 +1,7 @@
+import { V01Cover } from "./v01/cover";
 import "./index.css";
 import "./fonts";
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 import { LAUNCH_DEMO_FRAMES, LaunchReelDemo } from "./styles/launch-reel/Demo";
 import { DEMO_FRAMES, PaperBlueprintDemo } from "./styles/paper-blueprint/Demo";
 import { LightSwarmDemo, SWARM_DEMO_FRAMES } from "./styles/light-swarm";
@@ -68,6 +69,8 @@ export const RemotionRoot: React.FC = () => {
       {/* your videos: <Composition id="V01" component={Video01} durationInFrames={…} fps={30} width={1080} height={1920} /> */}
       <Composition id="V01-Farkhunda" component={V01} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
       <Composition id="V01-Farkhunda-Look" component={V01Look} durationInFrames={V01_LOOK_SECONDS.length} fps={V01_FPS} width={1080} height={1920} defaultProps={{ times: V01_LOOK_SECONDS }} />
+      <Still id="V01-Cover-A" component={V01Cover} width={1080} height={1920} defaultProps={{ line1: "یه دروغ", line2: "کافی بود...", red: 1 }} />
+      <Still id="V01-Cover-B" component={V01Cover} width={1080} height={1920} defaultProps={{ line1: "سنگسارش کردن", line2: "جلوی پلیس", red: 1 }} />
       <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>
   );
