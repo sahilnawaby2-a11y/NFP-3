@@ -56,6 +56,14 @@
   - ویس ضبط‌شده‌ی خود کاربر در `uploads/`
   - موزیک آزاد `public/music/`
   - افکت‌های `public/kenney/` و `public/sfx-lib/`
+- **قانون کاربر: ElevenLabs فقط برای ساختن صدا (نریشن، TTS)، تا اعتبارش زود تمام نشود.** (بعد از آپدیت کیت این بخش را دوباره اضافه کن.)
+  - متن‌گیری از صدا یا ویدیو، زمان کلمه‌ها و چک تیک‌ها با **Whisper محلی** (بدون اعتبار). هر جلسه قبل از اولین استفاده: `bash my-tools/whisper-setup.sh` (حدود ۲ دقیقه).
+    - به‌جای `eleven-stt`: `python3 my-tools/whisper-stt.py <audio> <out.json> --prompt "اسم‌ها و کلمه‌های خاص"` (همان فرمت Scribe، به‌علاوه‌ی `.srt`).
+    - به‌جای `eleven-align`: `python3 my-tools/whisper-align.py <audio> <script.txt> <words.json>` (همان خروجی).
+    - به‌جای چک داخل `doc-voices`: `doc-voices.mjs <dir> --no-verify`، بعد `python3 my-tools/whisper-verify.py <dir>`.
+  - موزیک و افکت: با کد (`video-boost`، نمونه `videos/01/score3.py`)، `public/music/`، Kenney و `sfx-lib`. نه `eleven-music`، `eleven-music-plan` و `eleven-sfx`. تمیز کردن صدا با ffmpeg (`afftdn`)، نه `eleven-isolate`.
+  - اگر نصب Whisper خطای شبکه داد: این میزبان‌ها باید در شبکه‌ی محیط باز باشند: `openaipublic.azureedge.net`، `download.pytorch.org`، `download-r2.pytorch.org`.
+  - اسکیل `whisper-transcribe` (از SpillwaveSolutions) در `.claude/skills/` است. اگر بعد از آپدیت کیت نبود، دوباره از گیت‌هابش نصب کن.
 
 ## فوتیج و عکس واقعی
 - وقتی ویدیو فیلم یا عکس واقعی لازم دارد (خبر، تاریخ، علم، طبیعت): `.claude/skills/nfp-alvana/FOOTAGE.md` را بخوان و `node tools/footage.mjs` را برو.
