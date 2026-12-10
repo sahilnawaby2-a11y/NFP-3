@@ -1,0 +1,130 @@
+{
+ "vo": "public/v01/vo.wav",
+ "voJson": "src/v01/vo.json",
+ "music": [
+  [
+   "public/v01/music4-low-duck.wav",
+   "0",
+   0.01,
+   "end+9.2",
+   0.05
+  ],
+  [
+   "public/v01/music4-hi-duck.wav",
+   "0",
+   0.01,
+   "end+9.2",
+   0.05
+  ]
+ ],
+ "beds": [
+  [
+   "public/v01/sfx/fire.wav",
+   "3.4",
+   "S:2",
+   0.2
+  ],
+  [
+   "public/v01/sfx/crowd.wav",
+   "S:7+1.4",
+   "S:13+2.4",
+   0.2
+  ],
+  [
+   "public/v01/sfx/stones.wav",
+   "W:11:سنگ",
+   "S:13",
+   0.3
+  ],
+  [
+   "public/v01/sfx/wind.wav",
+   "S:14",
+   "S:16",
+   0.14
+  ],
+  [
+   "public/v01/sfx/crowd.wav",
+   "E:17+0.6",
+   "E:17+9.9",
+   0.12
+  ]
+ ],
+ "sfx": [
+  [
+   "public/v01/sfx/glitch.wav",
+   "0",
+   0.4,
+   0.0
+  ],
+  [
+   "public/v01/sfx/glitch.wav",
+   "3.2",
+   0.35,
+   0.0
+  ],
+  [
+   "public/v01/sfx/whoosh.wav",
+   "W:1:شال",
+   0.4,
+   0.45
+  ],
+  [
+   "public/v01/sfx/stick.wav",
+   "W:9:چوب",
+   0.35,
+   0.0
+  ],
+  [
+   "public/v01/sfx/stick.wav",
+   "W:9:زدن+0.3",
+   0.3,
+   0.0
+  ],
+  [
+   "public/v01/sfx/thud.wav",
+   "W:9:افتاد",
+   0.45,
+   0.0
+  ],
+  [
+   "public/v01/sfx/car.wav",
+   "W:10:ماشین+0.4",
+   0.55,
+   2.0
+  ],
+  [
+   "public/v01/sfx/whoosh.wav",
+   "S:13+0.3",
+   0.3,
+   0.45
+  ],
+  [
+   "public/v01/sfx/roar.wav",
+   "W:13:آتیشش",
+   0.55,
+   0.0
+  ],
+  [
+   "public/v01/sfx/phone.wav",
+   "W:14:پدرش-0.4",
+   0.35,
+   0.0
+  ],
+  [
+   "public/v01/sfx/thud.wav",
+   "W:15:نزده",
+   0.35,
+   0.0
+  ]
+ ],
+ "musicBase": 0.62,
+ "musicLift": 0.12,
+ "sfxGain": 0.3,
+ "duck": {
+  "threshold": 0.05,
+  "ratio": 2,
+  "attack": 30,
+  "release": 400
+ },
+ "length": 109.29
+}
