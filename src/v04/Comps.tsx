@@ -3,6 +3,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { BridgeStills, BridgeShot, BridgeReel, ReelShot, reelFrames } from "./h3d/Bridge3D";
 import { DY, HALF } from "./h3d/bridge";
+import { Ep2Comps } from "./ep/Comps";
 
 const T1 = 6.25; // a twist peak (0.2 Hz: peaks at 1.25 + 5k s), after the 4 s ease-in
 const TW = { tw0: 0, twA: 0.55, twGrow: 0 };
@@ -46,6 +47,7 @@ export const REEL: ReelShot[] = [
 export const V04Comps: React.FC = () => (
   <>
     <Composition id="V04-Reel" component={BridgeReel} durationInFrames={reelFrames(REEL, 30)} fps={30} width={1280} height={720} defaultProps={{ shots: REEL }} />
+    <Ep2Comps />
     <Composition id="V04-BridgeStills" component={BridgeStills} durationInFrames={TEST_SHOTS.length} fps={30} width={1920} height={1080} defaultProps={{ shots: TEST_SHOTS }} />
   </>
 );

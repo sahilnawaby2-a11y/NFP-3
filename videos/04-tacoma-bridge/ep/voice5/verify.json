@@ -1,0 +1,77 @@
+{
+ "s00-t1": {
+  "score": 1.0,
+  "heard": "The bridge was gone. Now someone had to pay for it.",
+  "dur": 2.82
+ },
+ "s01-t1": {
+  "score": 1.0,
+  "heard": "The state had insured it with a stack of policies, and most of them paid out.",
+  "dur": 3.79
+ },
+ "s02-t1": {
+  "score": 0.767,
+  "heard": "But one worth $800,000 turned out to be worthless.",
+  "dur": 3.89
+ },
+ "s03-t1": {
+  "score": 1.0,
+  "heard": "The agent who sold it, Hallett French, had kept the premiums for himself.",
+  "dur": 4.1
+ },
+ "s04-t1": {
+  "score": 1.0,
+  "heard": "Maybe he thought a brand new bridge would never fall.",
+  "dur": 2.48
+ },
+ "s05-t1": {
+  "score": 1.0,
+  "heard": "He was charged with Grand Larceny.",
+  "dur": 1.93
+ },
+ "s06-t1": {
+  "score": 0.969,
+  "heard": "Leonard Coatsworth sent in a claim to ...",
+  "dur": 2.14
+ },
+ "s07-t1": {
+  "score": 0.562,
+  "heard": "For his car, $450.",
+  "dur": 2.48
+ },
+ "s08-t1": {
+  "score": 0.74,
+  "heard": "For the car's contents, $364.40. That included Tubby.",
+  "dur": 5.22
+ },
+ "s09-t1": {
+  "score": 1.0,
+  "heard": "And the wreck itself?",
+  "dur": 1.18
+ },
+ "s10-t1": {
+  "score": 1.0,
+  "heard": "The steel from the cables and towers was sold as scrap for the war.",
+  "dur": 3.71
+ },
+ "s11-t1": {
+  "score": 1.0,
+  "heard": "The salvage cost the state more than it earned.",
+  "dur": 2.4
+ },
+ "s02-t2": {
+  "score": 0.767,
+  "heard": "But one, worth $800,000, turned out to be worthless.",
+  "dur": 3.76
+ },
+ "s07-t2": {
+  "score": 0.562,
+  "heard": "For his car, $450.",
+  "dur": 2.66
+ },
+ "s08-t2": {
+  "score": 0.74,
+  "heard": "For the car's contents, $364.40. That included Tubby.",
+  "dur": 5.12
+ }
+}

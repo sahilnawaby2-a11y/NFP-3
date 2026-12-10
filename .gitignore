@@ -5,3 +5,4 @@ out
 .remotion
 videos/_search/
 videos/*/footage/cache/
+__pycache__/

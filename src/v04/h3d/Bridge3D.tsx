@@ -22,7 +22,7 @@ const World: React.FC<{ t: number; opt: BridgeOpt }> = ({ t, opt }) => {
     w.scene.environmentIntensity = (w.scene.userData.env as number) ?? 1;
     pm.dispose();
     return w;
-  }, [JSON.stringify(opt.cue ?? {})]);
+  }, [JSON.stringify(opt.cue ?? {}), JSON.stringify(opt.cast ?? {})]);
   const dof = opt.dof ?? 0;
   const lens = useMemo(() => new LensBlur({ maxCoC: 20, nearScale: 1.2 }), []);
   const composer = useMemo(() => {

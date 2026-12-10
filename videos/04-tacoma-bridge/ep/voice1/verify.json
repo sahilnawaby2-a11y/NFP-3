@@ -1,0 +1,172 @@
+{
+ "s00-t1": {
+  "score": 0.978,
+  "heard": "The Tacoma Narrows is a straight in Puget Sound, about a mile wide, with some of the strongest tides in the region.",
+  "dur": 5.98
+ },
+ "s00-t2": {
+  "score": 0.978,
+  "heard": "The Tacoma Narrows is a straight in Puget Sound, about a mile wide, with some of the strongest tides in the region.",
+  "dur": 6.11
+ },
+ "s01-t1": {
+  "score": 0.957,
+  "heard": "In the 1930s, the only way across was a ferry.",
+  "dur": 3.08
+ },
+ "s01-t2": {
+  "score": 0.957,
+  "heard": "In the 1930s, the only way across was a ferry.",
+  "dur": 3.13
+ },
+ "s02-t1": {
+  "score": 1.0,
+  "heard": "But the Navy had a shipyard on the far side, and the Army had bases near Tacoma. The military wanted a bridge.",
+  "dur": 6.03
+ },
+ "s02-t2": {
+  "score": 1.0,
+  "heard": "But the Navy had a shipyard on the far side, and the Army had bases near Tacoma. The military wanted a bridge.",
+  "dur": 6.45
+ },
+ "s03-t1": {
+  "score": 1.0,
+  "heard": "The state's own engineer, Clark Eldridge, drew one.",
+  "dur": 2.95
+ },
+ "s03-t2": {
+  "score": 1.0,
+  "heard": "The state's own engineer, Clark Eldridge, drew one.",
+  "dur": 3.03
+ },
+ "s04-t1": {
+  "score": 1.0,
+  "heard": "A classic suspension bridge with a steel truss under the road, 25 feet deep.",
+  "dur": 4.86
+ },
+ "s04-t2": {
+  "score": 1.0,
+  "heard": "A classic suspension bridge, with a steel truss under the road, 25 feet deep.",
+  "dur": 4.68
+ },
+ "s05-t1": {
+  "score": 1.0,
+  "heard": "It would cost about 11 million dollars. Too expensive.",
+  "dur": 3.13
+ },
+ "s05-t2": {
+  "score": 1.0,
+  "heard": "It would cost about 11 million dollars. Too expensive.",
+  "dur": 3.29
+ },
+ "s06-t1": {
+  "score": 1.0,
+  "heard": "Then a famous consultant from New York stepped in, Leon Moisseiff, who had helped design the Golden Gate Bridge.",
+  "dur": 5.88
+ },
+ "s06-t2": {
+  "score": 1.0,
+  "heard": "Then a famous consultant from New York stepped in, Leon Moisseiff, who had helped design the Golden Gate Bridge.",
+  "dur": 5.75
+ },
+ "s07-t1": {
+  "score": 1.0,
+  "heard": "He had a new theory, and it said the deep truss wasn't needed.",
+  "dur": 3.16
+ },
+ "s07-t2": {
+  "score": 1.0,
+  "heard": "He had a new theory, and it said the deep truss wasn't needed.",
+  "dur": 3.45
+ },
+ "s08-t1": {
+  "score": 1.0,
+  "heard": "Instead, he used a solid steel girder, just eight feet deep.",
+  "dur": 3.76
+ },
+ "s09-t1": {
+  "score": 1.0,
+  "heard": "Lighter, more elegant, and millions of dollars cheaper.",
+  "dur": 3.45
+ },
+ "s10-t1": {
+  "score": 1.0,
+  "heard": "The government approved it.",
+  "dur": 1.31
+ },
+ "s11-t1": {
+  "score": 1.0,
+  "heard": "Let's draw what they built.",
+  "dur": 1.38
+ },
+ "s12-t1": {
+  "score": 1.0,
+  "heard": "Two steel towers, two main cables hung between them.",
+  "dur": 3.08
+ },
+ "s13-t1": {
+  "score": 1.0,
+  "heard": "Rows of thin vertical cables, the suspenders, holding up the road.",
+  "dur": 3.97
+ },
+ "s14-t1": {
+  "score": 1.0,
+  "heard": "The mainspan, 2,800 feet.",
+  "dur": 2.8
+ },
+ "s15-t1": {
+  "score": 1.0,
+  "heard": "And the road itself, just two lanes, 39 feet wide.",
+  "dur": 3.71
+ },
+ "s16-t1": {
+  "score": 1.0,
+  "heard": "That's the first layer of the problem.",
+  "dur": 1.78
+ },
+ "s17-t1": {
+  "score": 1.0,
+  "heard": "For every foot of width, the bridge was 72 feet long. Nothing like it had ever been built.",
+  "dur": 5.12
+ },
+ "s18-t1": {
+  "score": 0.895,
+  "heard": "The second layer, depth, 8 feet of girder for a span of 2800, 1 to 350.",
+  "dur": 6.45
+ },
+ "s19-t1": {
+  "score": 1.0,
+  "heard": "And the third layer is the one nobody worried about. The girder was solid.",
+  "dur": 3.92
+ },
+ "s20-t1": {
+  "score": 1.0,
+  "heard": "A truss is full of holes. The wind blows straight through it.",
+  "dur": 3.45
+ },
+ "s21-t1": {
+  "score": 1.0,
+  "heard": "A solid plate is a wall. The wind has to go over it or under it.",
+  "dur": 4.05
+ },
+ "s22-t1": {
+  "score": 0.886,
+  "heard": "The Fury-treated wind is a steady push from the side.",
+  "dur": 2.74
+ },
+ "s23-t1": {
+  "score": 1.0,
+  "heard": "Nobody asked what the wind would do once the bridge started to move.",
+  "dur": 3.37
+ },
+ "s18-t2": {
+  "score": 0.895,
+  "heard": "The second layer, Depth, 8 feet of girder for a span of 2,800, 1 to 350.",
+  "dur": 6.3
+ },
+ "s22-t2": {
+  "score": 1.0,
+  "heard": "The theory treated wind as a steady push from the side.",
+  "dur": 2.74
+ }
+}

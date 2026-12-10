@@ -1,0 +1,104 @@
+// Toonprint · 002 · the shot plan: when every shot starts (from the narration's word times) and which shots are 3D.
+// Pure TS (no React): the chapters read it for their shot lists, and render.py reads it (via esbuild) to split each
+// chapter into 3D pieces (--gl=swangle, slow) and 2D pieces (--gl=swiftshader, fast).
+import w0 from "./words-0.json";
+import w1 from "./words-1.json";
+import w2 from "./words-2.json";
+import w3 from "./words-3.json";
+import w4 from "./words-4.json";
+import w5 from "./words-5.json";
+import w6 from "./words-6.json";
+
+export type Wd = { si: number; wi: number; w: string; s: number; e: number };
+export const LEAD = 2.4; // chapter card before the narration
+export const LEAD0 = 0.35; // the cold open starts talking at once
+export const TAIL = 0.9;
+export const ENDSCREEN = 8;
+export const OVER = 10; // frames of a tear transition
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export const timing = (words: Wd[], lead: number) => {
+  const WS = words.map((x) => ({ ...x, s: x.s + lead, e: x.e + lead }));
+  const inS = (si: number) => WS.filter((x) => x.si === si);
+  /** start of the first word in sentence si that starts with `word` (or the sentence start) */
+  const at = (si: number, word?: string, nth = 0) => {
+    const L = inS(si);
+    if (!L.length) throw new Error(`no sentence ${si}`);
+    if (!word) return L[0].s;
+    const m = L.filter((x) => norm(x.w).startsWith(norm(word)));
+    if (!m.length) throw new Error(`no "${word}" in sentence ${si}: ${L.map((x) => x.w).join(" ")}`);
+    return m[Math.min(nth, m.length - 1)].s;
+  };
+  /** end of the word (same lookup as `at`) */
+  const ends = (si: number, word?: string, nth = 0) => {
+    const L = inS(si);
+    if (!word) return Math.max(...L.map((x) => x.e));
+    const m = L.filter((x) => norm(x.w).startsWith(norm(word)));
+    return m[Math.min(nth, m.length - 1)].e;
+  };
+  const end = (si: number) => Math.max(...inS(si).map((x) => x.e));
+  const last = Math.max(...WS.map((x) => x.si));
+  return { at, ends, end, last, END: end(last) + TAIL };
+};
+export type Timing = ReturnType<typeof timing>;
+export const W = [timing(w0 as Wd[], LEAD0), ...[w1, w2, w3, w4, w5, w6].map((w) => timing(w as Wd[], LEAD))];
+
+/** one shot: id (the chapter maps it to a component), start (chapter seconds), 3D or not, how it comes in */
+export type Sh = { id: string; at: number; d3?: boolean; cut?: boolean };
+const a0 = W[0].at, a3 = W[3].at;
+export const PLAN: Record<number, Sh[]> = {
+  0: [
+    { id: "drone", at: 0, d3: true },
+    { id: "deck", at: a0(0, "Tacoma") - 0.12, d3: true, cut: true },
+    { id: "side", at: a0(1) - 0.15, d3: true, cut: true },
+    { id: "wind", at: a0(2) - 0.15, d3: true, cut: true },
+    { id: "gauge", at: a0(2, "Strong") - 0.1, d3: true, cut: true },
+    { id: "pov", at: a0(3) - 0.12, d3: true, cut: true },
+    { id: "rise", at: a0(4) - 0.1, d3: true, cut: true },
+    { id: "falls", at: a0(4, "The", 1) - 0.1, d3: true, cut: true },
+    { id: "section", at: a0(4, "Then") - 0.1, d3: true, cut: true },
+    { id: "drone2", at: a0(5) - 0.1, d3: true, cut: true },
+    { id: "pov2", at: a0(5, "Every") - 0.1, d3: true, cut: true },
+    { id: "collapse", at: a0(6) - 0.12, d3: true, cut: true },
+    { id: "splash", at: a0(6, "falls") - 0.15, d3: true, cut: true },
+    { id: "calc", at: a0(7) - 0.2 },
+    { id: "school", at: a0(9) - 0.2 },
+    { id: "title", at: a0(10) - 0.2 },
+  ],
+  3: [
+    { id: "card", at: 0 },
+    { id: "wind", at: a3(0) - 0.35, d3: true },
+    { id: "gallop", at: a3(1) - 0.15, d3: true, cut: true },
+    { id: "band", at: a3(2) - 0.3 },
+    { id: "twist", at: a3(5) - 0.3, d3: true },
+    { id: "center", at: a3(6) - 0.15, d3: true, cut: true },
+    { id: "halves", at: a3(8) - 0.15, d3: true, cut: true },
+    { id: "period", at: a3(9) - 0.3 },
+    { id: "coats", at: a3(10) - 0.3, d3: true },
+    { id: "tubby", at: a3(11) - 0.15, d3: true, cut: true },
+    { id: "slide", at: a3(12) - 0.15, d3: true, cut: true },
+    { id: "thrown", at: a3(13) - 0.15, d3: true, cut: true },
+    { id: "crawl", at: a3(14) - 0.15, d3: true, cut: true },
+    { id: "truck", at: a3(15) - 0.15, d3: true, cut: true },
+    { id: "prof", at: a3(16) - 0.15, d3: true, cut: true },
+    { id: "door", at: a3(17) - 0.15, d3: true, cut: true },
+    { id: "bite", at: a3(18) - 0.15, d3: true, cut: true },
+    { id: "back", at: a3(19) - 0.15, d3: true, cut: true },
+    { id: "snap", at: a3(20) - 0.15, d3: true, cut: true },
+    { id: "fall", at: a3(21) - 0.15, d3: true, cut: true },
+    { id: "film", at: a3(22) - 0.3 },
+  ],
+};
+
+/** the 3D windows of a chapter in frames [a, b] (inclusive), with the tear overlap of the shot after */
+export const frames3D = (n: number, total: number): [number, number][] => {
+  const L = PLAN[n] ?? [];
+  const out: [number, number][] = [];
+  L.forEach((s, j) => {
+    if (!s.d3) return;
+    const nx = L[j + 1];
+    const a = Math.round(s.at * 30), b = nx ? Math.round(nx.at * 30) + (nx.cut ? 0 : OVER) : total;
+    out.push([Math.max(0, a - 1), Math.min(total - 1, b + 1)]);
+  });
+  return out;
+};

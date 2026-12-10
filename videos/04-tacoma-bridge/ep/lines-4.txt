@@ -1,0 +1,22 @@
+Ask most people why the bridge fell, and you get one word. Resonance.
+Here's how it goes. Everything has a natural rhythm. Push a swing at just the right moment, again and again, and it goes higher and higher.
+So the story says: the wind pushed the bridge in its own rhythm, until it broke.
+It sounds perfect. And it's in a lot of physics textbooks.
+There's just one problem. The wind wasn't pushing in any rhythm.
+It was a steady wind.
+The only rhythm the wind can make on its own is eddies peeling off the deck. At that wind speed, that was about once every second.
+The bridge was twisting once every five|5 seconds. They don't match.
+So what pushed the swing?
+The bridge did.
+Let's draw the road from the side, as the wind sees it.
+A flat deck, with a solid wall at each edge. Air hits the wall and tears away, in swirls above and below.
+When the deck tilts a little, the swirls move.
+And the wind pushes on the deck in a way that makes it tilt even more.
+When it swings back, the swirls move again, and push it the other way.
+The twisting decides when the wind pushes. And the wind always pushes at the perfect moment.
+The bridge was pushing its own swing.
+More twist means more energy. More energy means more twist. And there is no limit.
+It's the same reason a flag flaps in a steady breeze.
+Engineers call it flutter.
+In nineteen-ninety-one,|1991, two engineers, Yusuf Billah and Robert Scanlan, wrote a paper about it.
+Its message: many physics textbooks had been telling this story wrong for decades.

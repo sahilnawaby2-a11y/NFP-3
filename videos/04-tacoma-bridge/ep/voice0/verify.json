@@ -1,0 +1,122 @@
+{
+ "s00-t1": {
+  "score": 0.955,
+  "heard": "November 7, 1940, Tacoma, Washington.",
+  "dur": 3.58
+ },
+ "s00-t2": {
+  "score": 0.955,
+  "heard": "November 7, 1940, Tacoma, Washington.",
+  "dur": 3.55
+ },
+ "s01-t1": {
+  "score": 1.0,
+  "heard": "The third longest suspension bridge in the world is four months old.",
+  "dur": 3.24
+ },
+ "s01-t2": {
+  "score": 1.0,
+  "heard": "The third longest suspension bridge in the world is four months old.",
+  "dur": 3.34
+ },
+ "s02-t1": {
+  "score": 1.0,
+  "heard": "This morning, the wind is blowing about 40 miles an hour, strong, but not a storm.",
+  "dur": 4.86
+ },
+ "s02-t2": {
+  "score": 1.0,
+  "heard": "This morning, the wind is blowing about 40 miles an hour. Strong, but not a storm.",
+  "dur": 4.86
+ },
+ "s03-t1": {
+  "score": 1.0,
+  "heard": "And the bridge starts to twist.",
+  "dur": 2.04
+ },
+ "s03-t2": {
+  "score": 1.0,
+  "heard": "And the bridge starts to twist.",
+  "dur": 2.04
+ },
+ "s04-t1": {
+  "score": 1.0,
+  "heard": "One side of the road rises, the other side falls, then they switch.",
+  "dur": 4.26
+ },
+ "s04-t2": {
+  "score": 1.0,
+  "heard": "One side of the road rises, the other side falls. Then they switch.",
+  "dur": 4.34
+ },
+ "s05-t1": {
+  "score": 1.0,
+  "heard": "Again and again. Every twist is bigger than the last.",
+  "dur": 3.79
+ },
+ "s05-t2": {
+  "score": 1.0,
+  "heard": "Again. And again. Every twist is bigger than the last.",
+  "dur": 4.05
+ },
+ "s06-t1": {
+  "score": 1.0,
+  "heard": "At about 11 o'clock, the middle of the bridge falls into the water.",
+  "dur": 3.16
+ },
+ "s06-t2": {
+  "score": 1.0,
+  "heard": "At about 11 o'clock, the middle of the bridge falls into the water.",
+  "dur": 3.45
+ },
+ "s07-t1": {
+  "score": 1.0,
+  "heard": "The design passed every calculation of its time.",
+  "dur": 2.53
+ },
+ "s07-t2": {
+  "score": 1.0,
+  "heard": "The design passed every calculation of its time.",
+  "dur": 2.53
+ },
+ "s08-t1": {
+  "score": 1.0,
+  "heard": "It was killed by a steady wind and by its own movement.",
+  "dur": 3.34
+ },
+ "s08-t2": {
+  "score": 1.0,
+  "heard": "It was killed by a steady wind and by its own movement.",
+  "dur": 3.24
+ },
+ "s09-t1": {
+  "score": 1.0,
+  "heard": "And the explanation you probably learned in school is wrong.",
+  "dur": 2.66
+ },
+ "s09-t2": {
+  "score": 1.0,
+  "heard": "And the explanation you probably learned in school is wrong.",
+  "dur": 2.8
+ },
+ "s10-t1": {
+  "score": 1.0,
+  "heard": "This is Galloping Gertie, taken apart layer by layer.",
+  "dur": 3.08
+ },
+ "s10-t2": {
+  "score": 1.0,
+  "heard": "This is Galloping Gertie, taken apart layer by layer.",
+  "dur": 3.29
+ },
+ "s11-t1": {
+  "score": 1.0,
+  "heard": "Welcome to Toonprint.",
+  "dur": 1.31
+ },
+ "s11-t2": {
+  "score": 1.0,
+  "heard": "Welcome to Toonprint.",
+  "dur": 1.38
+ }
+}

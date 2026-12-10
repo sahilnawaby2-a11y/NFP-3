@@ -279,16 +279,18 @@ export const Finish: React.FC<{ f: number }> = ({ f }) => {
 };
 
 /** persistent corner chrome: channel, file + chapter, running timecode (episode clock) */
-export const Chrome: React.FC<{ t: number; t0: number; ch: number; title: string; a?: number }> = ({ t, t0, ch, title, a = 1 }) => {
+export type Brand = { name: string; file: string; geo: string };
+export const BRAND001: Brand = { name: "BLUEPRINT FILES", file: "001", geo: "51.2162°N 4.4177°E" };
+export const Chrome: React.FC<{ t: number; t0: number; ch: number; title: string; a?: number; brand?: Brand }> = ({ t, t0, ch, title, a = 1, brand = BRAND001 }) => {
   const s = t + t0;
   const tc = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}:${String(Math.floor((s % 1) * 30)).padStart(2, "0")}`;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }} opacity={a}>
       <rect x="86" y="52" width="16" height="16" fill={C.pink} opacity={0.5 + 0.5 * Math.sin(t * 5)} />
-      <T x={112} y={67} s={22} c={C.white} ls={4}>BLUEPRINT FILES</T>
-      <T x={112} y={94} s={17} f={MONO} c={C.line} a={0.75} ls={2}>{`FILE 001 · CH ${ch} · ${title}`}</T>
+      <T x={112} y={67} s={22} c={C.white} ls={4}>{brand.name}</T>
+      <T x={112} y={94} s={17} f={MONO} c={C.line} a={0.75} ls={2}>{`FILE ${brand.file} · CH ${ch} · ${title}`}</T>
       <T x={1836} y={67} s={20} f={MONO} c={C.line} a={0.85} anchor="end" ls={2}>{`REC ${tc}`}</T>
-      <T x={1836} y={94} s={16} f={MONO} c={C.line} a={0.55} anchor="end" ls={2}>51.2162°N 4.4177°E</T>
+      <T x={1836} y={94} s={16} f={MONO} c={C.line} a={0.55} anchor="end" ls={2}>{brand.geo}</T>
     </svg>
   );
 };
@@ -321,7 +323,7 @@ export const ChapterCard: React.FC<{ t: number; f: number; n: number; title: str
 export type ShotFC = React.FC<{ t: number; f: number }>;
 export const OVER = 10;
 /** shots: [start second, component]; a tear transition (OVER frames) into every shot */
-export const Section: React.FC<{ shots: [number, ShotFC][]; frames: number; t0: number; ch: number; title: string; chromeOut?: number }> = ({ shots, frames, t0, ch, title, chromeOut = 1e9 }) => {
+export const Section: React.FC<{ shots: [number, ShotFC][]; frames: number; t0: number; ch: number; title: string; chromeOut?: number; brand?: Brand; chromeIn?: number }> = ({ shots, frames, t0, ch, title, chromeOut = 1e9, brand, chromeIn = LEAD - 0.4 }) => {
   const f = useCurrentFrame();
   const t = f / 30;
   const L = [...shots].sort((a, b) => a[0] - b[0]);
@@ -338,7 +340,7 @@ export const Section: React.FC<{ shots: [number, ShotFC][]; frames: number; t0: 
         );
       })}
       <Finish f={f} />
-      <Chrome t={t} t0={t0} ch={ch} title={title} a={k(t, LEAD - 0.4, 0.4) * (1 - k(t, chromeOut, 0.4))} />
+      <Chrome t={t} t0={t0} ch={ch} title={title} brand={brand} a={k(t, chromeIn, 0.4) * (1 - k(t, chromeOut, 0.4))} />
     </AbsoluteFill>
   );
 };

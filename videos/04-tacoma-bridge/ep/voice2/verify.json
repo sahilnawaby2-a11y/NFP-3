@@ -1,0 +1,117 @@
+{
+ "s00-t1": {
+  "score": 1.0,
+  "heard": "It started moving before it was even finished.",
+  "dur": 2.14
+ },
+ "s00-t2": {
+  "score": 1.0,
+  "heard": "It started moving before it was even finished.",
+  "dur": 2.25
+ },
+ "s01-t1": {
+  "score": 1.0,
+  "heard": "In a light breeze the road would rise and fall, in slow waves several feet high.",
+  "dur": 4.31
+ },
+ "s01-t2": {
+  "score": 1.0,
+  "heard": "In a light breeze, the road would rise and fall, in slow waves several feet high.",
+  "dur": 4.81
+ },
+ "s02-t1": {
+  "score": 1.0,
+  "heard": "The construction workers gave it a nickname, Galloping Gertie.",
+  "dur": 3.21
+ },
+ "s02-t2": {
+  "score": 1.0,
+  "heard": "The construction workers gave it a nickname, Galloping Gertie.",
+  "dur": 3.34
+ },
+ "s03-t1": {
+  "score": 0.907,
+  "heard": "On July 1, 1940, the bridge opened, and it kept galloping.",
+  "dur": 4.23
+ },
+ "s03-t2": {
+  "score": 0.907,
+  "heard": "On July 1, 1940, the bridge opened, and it kept galloping.",
+  "dur": 4.55
+ },
+ "s04-t1": {
+  "score": 1.0,
+  "heard": "Drivers watched oncoming cars sink into a dip and rise again.",
+  "dur": 3.34
+ },
+ "s04-t2": {
+  "score": 1.0,
+  "heard": "Drivers watched oncoming cars sink into a dip and rise again.",
+  "dur": 3.5
+ },
+ "s05-t1": {
+  "score": 1.0,
+  "heard": "Some people drove across just for the ride.",
+  "dur": 2.32
+ },
+ "s06-t1": {
+  "score": 1.0,
+  "heard": "The engineers were not amused. They tried to calm it down.",
+  "dur": 3.21
+ },
+ "s07-t1": {
+  "score": 1.0,
+  "heard": "First, cables tying the girders to 50-ton concrete blocks on the shore. The cables snapped.",
+  "dur": 5.28
+ },
+ "s08-t1": {
+  "score": 1.0,
+  "heard": "Then, diagonal stays at the middle of the span. Nothing changed.",
+  "dur": 3.68
+ },
+ "s09-t1": {
+  "score": 1.0,
+  "heard": "Then, hydraulic shock absorbers at the towers. But when the bridge was sandblasted before painting, the seals were damaged. They never worked.",
+  "dur": 7.89
+ },
+ "s10-t1": {
+  "score": 1.0,
+  "heard": "So the state hired a professor, Frederick Burt Farquharson, from the University of Washington.",
+  "dur": 4.99
+ },
+ "s11-t1": {
+  "score": 1.0,
+  "heard": "He built scale models of the bridge and tested them in a wind tunnel.",
+  "dur": 3.08
+ },
+ "s12-t1": {
+  "score": 1.0,
+  "heard": "Most of the time, the models bounced, up and down, like the real bridge.",
+  "dur": 4.44
+ },
+ "s13-t1": {
+  "score": 1.0,
+  "heard": "But once in a while a model did something else. It twisted.",
+  "dur": 3.29
+ },
+ "s14-t1": {
+  "score": 1.0,
+  "heard": "Farquharson later said, if that kind of motion ever happened on the real bridge, it would be the end of it.",
+  "dur": 5.41
+ },
+ "s15-t1": {
+  "score": 0.94,
+  "heard": "On November 2nd, he finished his study with a list of fixes.",
+  "dur": 3.63
+ },
+ "s16-t1": {
+  "score": 1.0,
+  "heard": "Five days later, it was too late.",
+  "dur": 2.06
+ },
+ "s15-t2": {
+  "score": 0.94,
+  "heard": "On November 2nd, he finished his study with a list of fixes.",
+  "dur": 3.68
+ }
+}

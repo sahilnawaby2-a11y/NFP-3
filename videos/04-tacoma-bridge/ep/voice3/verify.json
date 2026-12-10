@@ -1,0 +1,157 @@
+{
+ "s00-t1": {
+  "score": 1.0,
+  "heard": "The morning of November 7th, the wind in the Narrows is steady, about 40 miles an hour.",
+  "dur": 4.86
+ },
+ "s00-t2": {
+  "score": 1.0,
+  "heard": "The morning of November 7th, the wind in the Narrows is steady, about 40 miles an hour.",
+  "dur": 4.86
+ },
+ "s01-t1": {
+  "score": 1.0,
+  "heard": "Gertie is galloping, harder than usual, but it has done this before.",
+  "dur": 4.13
+ },
+ "s01-t2": {
+  "score": 1.0,
+  "heard": "Gertie is galloping. Harder than usual, but it has done this before.",
+  "dur": 4.1
+ },
+ "s02-t1": {
+  "score": 1.0,
+  "heard": "Then, shortly after 10 o'clock, something small breaks.",
+  "dur": 3.34
+ },
+ "s02-t2": {
+  "score": 1.0,
+  "heard": "Then, shortly after 10 o'clock, something small breaks.",
+  "dur": 3.24
+ },
+ "s03-t1": {
+  "score": 1.0,
+  "heard": "At the middle of the span, a steel band clamped around the north cable slips.",
+  "dur": 3.97
+ },
+ "s03-t2": {
+  "score": 1.0,
+  "heard": "At the middle of the span, a steel band clamped around the north cable slips.",
+  "dur": 4.0
+ },
+ "s04-t1": {
+  "score": 1.0,
+  "heard": "Now the cable can slide, and its two halves are no longer even, and the motion changes.",
+  "dur": 5.22
+ },
+ "s04-t2": {
+  "score": 1.0,
+  "heard": "Now the cable can slide, and its two halves are no longer even, and the motion changes.",
+  "dur": 5.07
+ },
+ "s05-t1": {
+  "score": 1.0,
+  "heard": "The road stops bouncing and starts to twist.",
+  "dur": 2.95
+ },
+ "s06-t1": {
+  "score": 1.0,
+  "heard": "Picture the center line of the road. That line stays still.",
+  "dur": 3.29
+ },
+ "s07-t1": {
+  "score": 1.0,
+  "heard": "But one edge lifts while the other edge drops. Then they swap.",
+  "dur": 3.68
+ },
+ "s08-t1": {
+  "score": 1.0,
+  "heard": "And the two halves of the bridge twist in opposite directions.",
+  "dur": 3.0
+ },
+ "s09-t1": {
+  "score": 1.0,
+  "heard": "One full twist about every five seconds, and each one is bigger than the one before.",
+  "dur": 4.47
+ },
+ "s10-t1": {
+  "score": 1.0,
+  "heard": "On the bridge is Leonard Coatsworth, an editor at the Tacoma News Tribune.",
+  "dur": 3.92
+ },
+ "s11-t1": {
+  "score": 1.0,
+  "heard": "In his car is his daughter's dog, a three-legged cocker spaniel named Tubby.",
+  "dur": 4.13
+ },
+ "s12-t1": {
+  "score": 1.0,
+  "heard": "The car starts sliding across the road. Coatsworth gets out.",
+  "dur": 3.55
+ },
+ "s13-t1": {
+  "score": 0.957,
+  "heard": "He tries to go back for Tubby, but he has thrown off his feet.",
+  "dur": 3.13
+ },
+ "s14-t1": {
+  "score": 1.0,
+  "heard": "So he crawls back toward the shore, on his hands and knees, until they are raw and bleeding.",
+  "dur": 4.73
+ },
+ "s15-t1": {
+  "score": 1.0,
+  "heard": "A delivery truck tips over. Its two drivers walk off the bridge.",
+  "dur": 3.71
+ },
+ "s16-t1": {
+  "score": 1.0,
+  "heard": "And then a man walks out onto it. Professor Farquharson.",
+  "dur": 3.16
+ },
+ "s17-t1": {
+  "score": 1.0,
+  "heard": "He reaches the car, opens the door and tries to coax Tubby out.",
+  "dur": 3.63
+ },
+ "s18-t1": {
+  "score": 1.0,
+  "heard": "Tubby is terrified. He bites the professor's finger.",
+  "dur": 3.21
+ },
+ "s19-t1": {
+  "score": 1.0,
+  "heard": "Farquharson gives up and staggers back.",
+  "dur": 2.14
+ },
+ "s20-t1": {
+  "score": 1.0,
+  "heard": "Around 11, the suspenders start to snap, one after another.",
+  "dur": 4.1
+ },
+ "s21-t1": {
+  "score": 1.0,
+  "heard": "And the middle of the bridge falls into Puget Sound.",
+  "dur": 2.48
+ },
+ "s22-t1": {
+  "score": 1.0,
+  "heard": "Two men from a local camera shop, Barney Elliott and Harbine Monroe, filmed the whole thing.",
+  "dur": 5.07
+ },
+ "s23-t1": {
+  "score": 1.0,
+  "heard": "That footage has been shown to engineering students ever since.",
+  "dur": 2.9
+ },
+ "s24-t1": {
+  "score": 1.0,
+  "heard": "And most copies of it play about 50% too fast. Part of it was shot at 16 frames a second, and copied as if it were 24.",
+  "dur": 7.42
+ },
+ "s13-t2": {
+  "score": 0.957,
+  "heard": "He tries to go back for Tubby, but he has thrown off his feet.",
+  "dur": 2.95
+ }
+}

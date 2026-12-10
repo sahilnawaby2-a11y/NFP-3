@@ -9,12 +9,13 @@ import * as THREE from "three";
 import { mesh, place, clamp, ease, easeOut, ramp, hash, camAt, CamKey, tex } from "../../v03/h3d/kit";
 import { Built, SceneOpt } from "../../v03/h3d/scenes";
 import { car30 } from "./car30";
+import { Cast, CastRig } from "./people";
 
 /** a camera bolted to a car: local positions (car frame, front = +x) eased from a to b between scene times t0 and t1 */
 export type RigKey = [[number, number, number], [number, number, number], number];
 export type Rig = { car: number; a: RigKey; b: RigKey; t0: number; t1: number; roll?: number };
 /** scene options: keyframed camera (keys) or a car rig, handheld shake (fraction of the look distance), lens blur (cInf) */
-export type BridgeOpt = SceneOpt & { rig?: Rig; shake?: number; dof?: number };
+export type BridgeOpt = SceneOpt & { rig?: Rig; shake?: number; dof?: number; cast?: Cast };
 
 /* ───────────── light: physical materials + moods (key sun from the side, cool sky fill, rim, glow + haze) ───────────── */
 const SMATS = new Map<string, THREE.MeshStandardMaterial>();
@@ -86,8 +87,9 @@ export type Cue = {
   mood: number; // 0 day (7 Nov morning), 1 dusk (summer evening: lamps and headlights on)
   cut: number; // section cut: bridge parts with x < cut are cut away (1e9 = none), a pink cap shows the deck section
   camDeck: number; // 1: the camera is bolted to the deck at its own station (the horizon rolls)
+  tipAt: number; // the delivery truck tips over at this time (-1e9: already on its side)
 };
-const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, hero: -1, mood: 0, cut: -1e9, camDeck: 0 };
+const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, hero: -1, mood: 0, cut: -1e9, camDeck: 0, tipAt: -1e9 };
 
 export type Def = { w: number; th: number };
 /** deck displacement at station x: vertical w (m) and roll th (rad, + lifts the +z / north edge) */
@@ -614,6 +616,10 @@ export const buildBridge = (o: BridgeOpt = {}): Built => {
     const tk = truck(); S.add(tk); riders.push({ g: tk, x: HALF - 60, z: 2.2, dir: -1, v: 0, tip: true });
   }
 
+  // the people of 7 Nov (toon cards on the deck) and the dog in the car
+  const castRig = o.cast ? new CastRig(S, o.cast) : null;
+  const dP = { w: 0, th: 0 };
+
   // section cut: clone the bridge's materials with a clip plane (ink hulls get a clipping ink), add the pink section cap
   let cap: THREE.Mesh | null = null;
   if (c.cut > -1e8) {
@@ -738,7 +744,7 @@ export const buildBridge = (o: BridgeOpt = {}): Built => {
         mapSec(x, r.z + slide, 0.02, def, pA);
         e.set(def.th, r.dir < 0 ? Math.PI : 0, 0, "XYZ"); q.setFromEuler(e);
         qa.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dd.w - def.w, 2) * r.dir); q.multiply(qa);
-        if (r.tip) { qa.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 * 0.98); q.multiply(qa); pA.y += 1.1; }
+        if (r.tip) { const tu = c.tipAt < -1e8 ? 1 : ease(clamp((t - c.tipAt) / 0.9)); qa.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 * 0.98 * tu); q.multiply(qa); pA.y += 1.1 * tu; }
         r.g.position.copy(pA); r.g.quaternion.copy(q);
         const piece = main.find((k) => x >= k.x0 && x <= k.x1 && t >= k.rel);
         if (piece) { r.g.position.applyMatrix4(piece.M); qa.setFromRotationMatrix(piece.M); r.g.quaternion.premultiply(qa); r.g.visible = piece.drop < DY + 10; }
@@ -786,6 +792,7 @@ export const buildBridge = (o: BridgeOpt = {}): Built => {
         const rt = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), uv = new THREE.Vector3().crossVectors(rt, dir);
         cam.q.addScaledVector(rt, nz(1.7, 1) * A).addScaledVector(uv, nz(2.1, 4) * A);
       }
+      if (castRig) castRig.update(t, cam.p, (x, z, out) => mapSec(x, z, 0.02, deformAt(c, x, t, dP), out), riders[0]?.g);
       return cam;
     },
   };
