@@ -30,4 +30,4 @@
 | # | Title | Status |
 |---|---|---|
 | 001 | The Antwerp Diamond Heist | delivered (`videos/03-antwerp-heist`) |
-| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | script draft + 3D scene, lighting and camera tests delivered; waiting on script approval |
+| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | script approved; 7 chapters built (`src/v04/ep`), code-made music + 3D world sound (`videos/04-tacoma-bridge/ep/audio.py`), render via `ep/render.py` (2D swiftshader, 3D swangle) |
