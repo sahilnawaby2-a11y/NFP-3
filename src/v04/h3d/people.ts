@@ -163,7 +163,7 @@ export class CastRig {
       // the dog faces the door (car-local +z) → on screen: right if +z points screen-right
       const zW = new THREE.Vector3(0, 0, 1).transformDirection(car.matrixWorld);
       const right = new THREE.Vector3(toCam.z, 0, -toCam.x);
-      this.dog.mesh.scale.set((zW.x * right.x + zW.z * right.z >= 0 ? 1 : -1) * 0.55, 0.55, 0.55);
+      this.dog.mesh.scale.set((zW.x * right.x + zW.z * right.z >= 0 ? 1 : -1) * 1.1, 1.1, 1.1); // a cocker spaniel: about 40 cm at the shoulder
       this.dog.draw(`${k[4]}${Math.floor(t * 8)}`, (pen) => drawDog(pen, k[4], t));
     }
   }

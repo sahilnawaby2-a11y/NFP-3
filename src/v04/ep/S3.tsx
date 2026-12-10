@@ -52,14 +52,14 @@ const CAST: Cast = {
     },
   ],
   dog: [
-    [0, -0.9, 0.82, 0, "sit"],
-    [tGet - 0.6, -0.9, 0.82, 0.1, "cower"],
-    [tOpen, -0.3, 0.8, -0.75, "cower"],
+    [0, -0.9, 1.02, 0, "sit"],
+    [tGet - 0.6, -0.9, 1.0, 0.1, "cower"],
+    [tOpen, -0.3, 0.85, -0.75, "cower"],
     [tBite - 0.05, -0.15, 0.8, -0.98, "bite"],
     [tBite + 0.9, -0.5, 0.8, -0.5, "cower"],
   ],
 };
-const DECKP = { ...TW(0.42), cars: 2, slide: 1.3, tipAt: tTips };
+const DECKP = { ...TW(0.42), cars: 2, slide: 1.3, tipAt: tTips, camDeck: 1 }; // the camera rides the deck: it never dips under the tilted road, and the horizon rolls
 const pc = (keys: CamKey[], extra: object = {}) => ({ cue: DECKP, cast: CAST, drift: 0, keys, ...extra });
 
 /* ───────── 3D shots ───────── */
@@ -125,7 +125,7 @@ const Coats = shot3D((t) => t, pc([K(P.coats, [CX - 6, DY + 1.0, 3.6], [CX, DY +
     <NameCard x={90} y={920} t={t} at={a(10, "Leonard") - 0.1} out={P.tubby + 0.1} name="LEONARD COATSWORTH" role="EDITOR · TACOMA NEWS TRIBUNE" />
   </HudSvg>
 ));
-const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.5, DY + 1.35, 1.8], [CX + 0.9, DY + 1.15, -2.2], 34), K(P.slide, [CX + 0.7, DY + 1.3, 1.4], [CX + 0.9, DY + 1.15, -2.2], 30)], { cue: { ...DECKP, slide: 0.35 }, dof: 9, shake: 0.002 }), ({ t }) => (
+const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.3, DY + 1.55, 0.2], [CX + 0.9, DY + 1.25, -2.6], 38), K(P.slide, [CX + 0.5, DY + 1.5, -0.1], [CX + 0.9, DY + 1.25, -2.6], 33)], { cue: { ...DECKP, slide: 0.35, hero: 0 }, dof: 9, shake: 0.002 }), ({ t }) => (
   <HudSvg>
     <NameCard x={90} y={920} t={t} at={a(11, "dog") - 0.1} out={P.slide + 0.1} name="TUBBY" role="THREE-LEGGED COCKER SPANIEL" pink />
   </HudSvg>
@@ -140,14 +140,14 @@ const Prof = shot3D((t) => t, pc([K(P.prof, [CX - 3.5, DY + 1.45, 3.0], [CX + 9,
   </HudSvg>
 ));
 const Door = shot3D((t) => t, pc([K(P.door, [CX + 4.6, DY + 1.35, 2.6], [CX + 0.6, DY + 1.0, -1.0], 40), K(P.bite, [CX + 3.8, DY + 1.3, 2.3], [CX + 0.6, DY + 1.0, -1.0], 38)], { dof: 8, shake: 0.003 }));
-const Bite = shot3D((t) => t, pc([K(P.bite, [CX + 2.4, DY + 1.25, 1.7], [CX + 0.6, DY + 1.0, -0.9], 34), K(P.back, [CX + 2.2, DY + 1.25, 1.5], [CX + 0.6, DY + 1.0, -0.9], 32)], { dof: 10, shake: 0.004 }));
+const Bite = shot3D((t) => t, pc([K(P.bite, [CX - 3.4, DY + 1.2, 1.4], [CX + 0.7, DY + 0.95, -0.7], 40), K(P.back, [CX - 3.0, DY + 1.2, 1.2], [CX + 0.7, DY + 0.95, -0.7], 37)], { dof: 9, shake: 0.004 }));
 const Back = shot3D((t) => t, pc([K(P.back, [CX + 12, DY + 1.4, 2.6], [CX + 3, DY + 1.0, 0.2], 42), K(P.snap, [CX + 12.5, DY + 1.4, 2.8], [CX + 4, DY + 1.0, 0.4], 42)], { shake: 0.004 }));
 // the fall: the first piece lets go 1.2 s into "snap"
 const TF = P.snap + 1.4;
 const FALL = { tw0: -10, twA: 0.52, twGrow: 0, twMax: 0.9, fall: 6, wind: 1, windA: 0.45, cars: 2, slide: 1.3 };
 const Snap = shot3D((t) => 6 + (t - TF), {
   cue: FALL, drift: 0, shake: 0.005,
-  keys: [K(3, [HALF + 6, TOP - 14, -9], [140, DY - 4, 0], 42), K(10, [HALF + 6, TOP - 16, -8], [120, DY - 14, 0], 40)],
+  keys: [K(3, [HALF - 34, TOP - 38, -15], [120, DY - 2, 0], 42), K(10, [HALF - 36, TOP - 40, -14], [100, DY - 12, 0], 40)],
 }, ({ t }) => (
   <HudSvg>
     <Chip t={t} at={a(20) - 0.1} out={P.fall + 0.6} big="≈ 11:00 AM" small="SUSPENDERS SNAP · ONE AFTER ANOTHER" smallAt={a(20, "suspenders") - 0.1} />
@@ -167,7 +167,7 @@ const Band: ShotFC = ({ t, f }) => {
   const sl = ko(t, slip - 0.1, 0.5);
   const hand = mixv(t, t10, t10 + 1.6, 0, 1);
   // side view: the main cable (a gentle curve) over the deck, the band and its two diagonal ties
-  const cy = (x: number) => 380 + ((x - 960) / 900) ** 2 * 260;
+  const cy = (x: number) => 700 - ((x - 960) / 600) ** 2 * 280; // the cable sags: lowest (3 ft over the deck) at midspan
   const bx = 960 - 70 * sl;
   return (
     <AbsoluteFill>

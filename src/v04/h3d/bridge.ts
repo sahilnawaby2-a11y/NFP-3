@@ -454,10 +454,29 @@ export const car = (col: string, lit = 0) => {
   return g;
 };
 export const truck = () => {
+  // a 1930s delivery truck: a tall cargo box, a two-tone cab, a long hood with a chrome grille, round lamps, fenders
   const g = new THREE.Group();
-  g.add(place(mesh(new THREE.BoxGeometry(4.2, 2.6, 2.3), toon("#d8cfb4"), { ink: 0.04 }), [-0.9, 1.9, 0]));
-  g.add(place(mesh(new THREE.BoxGeometry(1.8, 1.7, 2.1), toon("#3d5b7a"), { ink: 0.04 }), [2.2, 1.45, 0]));
-  for (const [x, z] of [[2.3, 1], [2.3, -1], [-2, 1], [-2, -1]]) g.add(place(mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 14), toon("#1d1b22"), { ink: 0.02 }), [x, 0.48, z], [Math.PI / 2, 0, 0]));
+  const B = (sz: [number, number, number], col: string, p: [number, number, number], ink = 0) => g.add(place(mesh(new THREE.BoxGeometry(...sz), toon(col), ink ? { ink } : {}), p));
+  B([4.2, 2.45, 2.3], "#ddd3b6", [-1.05, 2.05, 0], 0.04); // cargo box
+  B([4.24, 0.26, 2.34], "#a8323a", [-1.05, 1.55, 0]); // red band
+  B([4.24, 0.1, 2.34], "#a8323a", [-1.05, 3.08, 0]);
+  B([6.9, 0.3, 1.8], "#26232a", [0.2, 0.74, 0]); // chassis
+  B([1.45, 1.55, 2.05], "#3d5b7a", [1.9, 1.62, 0], 0.04); // cab
+  B([1.5, 0.12, 2.1], "#2c435b", [1.9, 2.45, 0]); // cab roof lip
+  for (const z of [1.035, -1.035]) B([0.8, 0.55, 0.02], "#18222d", [2.0, 1.98, z]); // side windows
+  B([0.02, 0.55, 1.7], "#18222d", [2.63, 1.98, 0]); // windscreen
+  B([1.35, 0.9, 1.45], "#3d5b7a", [3.3, 1.3, 0], 0.03); // hood
+  B([0.08, 0.86, 1.0], "#cfc9bb", [4.0, 1.3, 0]); // grille
+  for (let i = -3; i <= 3; i++) B([0.1, 0.7, 0.03], "#7d786d", [4.02, 1.3, i * 0.13]);
+  for (const z of [0.95, -0.95]) {
+    B([1.5, 0.32, 0.42], "#1f2a36", [3.25, 0.92, z]); // front fender
+    B([1.2, 0.3, 0.4], "#1f2a36", [-2.2, 0.95, z * 1.05]); // rear fender
+    B([0.55, 0.1, 0.32], "#26232a", [2.0, 0.62, z * 1.0]); // running board
+    g.add(place(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 16), toon("#f2ecd6", { emissive: "#fff3cf", ei: 0.25 })), [3.95, 1.62, z * 0.7], [0, 0, Math.PI / 2]));
+  }
+  B([0.14, 0.16, 2.15], "#cfc9bb", [4.12, 0.74, 0]); // bumper
+  for (const [x, z] of [[3.25, 1], [3.25, -1], [-2.2, 1.02], [-2.2, -1.02], [-1.4, 1.02], [-1.4, -1.02]]) g.add(place(mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.3, 16), toon("#1d1b22"), { ink: 0.02 }), [x, 0.47, z], [Math.PI / 2, 0, 0]));
+  for (const [x, z] of [[3.25, 1.16], [3.25, -1.16], [-2.2, 1.18], [-2.2, -1.18]]) g.add(place(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 12), toon("#b9b2a2")), [x, 0.47, z], [Math.PI / 2, 0, 0]));
   return g;
 };
 
