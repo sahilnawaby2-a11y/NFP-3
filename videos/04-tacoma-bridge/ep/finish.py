@@ -10,7 +10,7 @@ CH = range(7); O = "out/ep2"
 
 def nframes(f):
     return int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", f],
-                              capture_output=True, text=True).stdout.strip())
+                              capture_output=True, text=True).stdout.strip().strip(","))
 total, parts = 0, []
 for n in CH:
     v = f"{O}/s{n}.mp4"; fr = nframes(v); total += fr
