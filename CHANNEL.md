@@ -20,8 +20,14 @@
 - Dusk mood (purple to peach sky, lamp halos, headlights) for the happy "before" parts; day mood for the disaster.
 - Free model sites (kenney.nl) refuse automatic downloads from the cloud; trees and cars are built in code.
 
+## Cars and camera (from the user's reference, uploads/ref-cars-camera-002.mp4)
+- Cars: glossy period models with clearcoat paint, chrome, whitewalls, glass and a real interior (`src/v04/h3d/car30.ts`). Characters stay toon; the world and cars are glossy 3D.
+- Camera: a cut every 1 to 2 s. Mix drone swoops, low road-level tracking beside a car, POV from the driver seat, push-ins on details, top-down aerials, and a handheld shake on the dramatic beats.
+- Close shots get background blur (`dof` in the shot options). Car-mounted moves use `rig` keys local to the car (`Rig` in `bridge.ts`).
+- The test reel is `V04-Reel` in `src/v04/Comps.tsx`.
+
 ## Videos
 | # | Title | Status |
 |---|---|---|
 | 001 | The Antwerp Diamond Heist | delivered (`videos/03-antwerp-heist`) |
-| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | teased in 001's outro, not started |
+| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | script draft + 3D scene, lighting and camera tests delivered; waiting on script approval |
