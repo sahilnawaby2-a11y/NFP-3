@@ -162,7 +162,7 @@ const Claim: ShotFC = ({ t, f }) => {
   const total = rows.reduce((s, r) => s + (t > r[0] + 0.3 ? r[3] : 0), 0);
   return (
     <Bg f={f}>
-      <g opacity={pr} transform={`translate(660 ${140 - 20 * (1 - pr)})`}>
+      <g opacity={pr} transform={`translate(600 ${130 - 20 * (1 - pr)}) scale(1.2)`}>
         <rect x={0} y={0} width={600} height={Math.max(220, H)} fill={PAPER} />
         <path d={`M0 ${Math.max(220, H)} ${Array.from({ length: 21 }, (_, i) => `L${i * 30} ${Math.max(220, H) + (i % 2 ? 12 : 0)}`).join(" ")}`} fill={PAPER} />
         <T x={300} y={64} s={46} f={BIG} c={INK} anchor="middle" ls={5}>INSURANCE CLAIM</T>
@@ -173,7 +173,7 @@ const Claim: ShotFC = ({ t, f }) => {
             <T x={40} y={200 + i * 90} s={sub ? 26 : 34} f={sub ? MONO : BIG} c={sub ? C.pink : INK} ls={3}>{l}</T>
             {r && <T x={560} y={200 + i * 90} s={40} f={BIG} c={INK} anchor="end" ls={3}>{typed(r, t, at + 0.2, 20)}</T>}
             {sub && (
-              <g transform="translate(470 180)">
+              <g transform={`translate(440 ${188 + i * 90})`}>
                 {[[0, 0, 16], [-20, -22, 8], [-6, -30, 8], [10, -30, 8], [24, -22, 8]].map(([x, y, rr], j) => <circle key={j} cx={x} cy={y} r={rr} fill={C.pink} />)}
               </g>
             )}

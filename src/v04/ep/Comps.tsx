@@ -8,6 +8,7 @@ import { S2, S2_FRAMES, S2_LOOK } from "./S2";
 import { S3, S3_FRAMES, S3_LOOK } from "./S3";
 import { S4, S4_FRAMES, S4_LOOK } from "./S4";
 import { S5, S5_FRAMES, S5_LOOK } from "./S5";
+import { S6, S6_FRAMES, S6_LOOK } from "./S6";
 
 const CH: [string, React.FC<{ t0?: number }>, number, number[]][] = [
   ["S0", S0, S0_FRAMES, S0_LOOK],
@@ -16,6 +17,7 @@ const CH: [string, React.FC<{ t0?: number }>, number, number[]][] = [
   ["S3", S3, S3_FRAMES, S3_LOOK],
   ["S4", S4, S4_FRAMES, S4_LOOK],
   ["S5", S5, S5_FRAMES, S5_LOOK],
+  ["S6", S6, S6_FRAMES, S6_LOOK],
 ];
 export const Ep2Comps: React.FC = () => (
   <>
