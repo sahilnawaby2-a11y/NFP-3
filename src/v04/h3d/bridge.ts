@@ -6,8 +6,56 @@
 //           directions, 12 cycles a minute (0.2 Hz), amplitude growing until the suspenders fail.
 // Cables follow the deck edges (the suspenders don't stretch), suspenders and lamp posts follow the girders, cars ride the road.
 import * as THREE from "three";
-import { toon, mesh, place, clamp, ease, easeOut, ramp, hash, camAt, CamKey, tex } from "../../v03/h3d/kit";
-import { Built, SceneOpt, skyDome } from "../../v03/h3d/scenes";
+import { mesh, place, clamp, ease, easeOut, ramp, hash, camAt, CamKey, tex } from "../../v03/h3d/kit";
+import { Built, SceneOpt } from "../../v03/h3d/scenes";
+
+/* ───────────── light: physical materials + moods (key sun from the side, cool sky fill, rim, glow + haze) ───────────── */
+const SMATS = new Map<string, THREE.MeshStandardMaterial>();
+/** rim colour × strength, shared by every rimmed material; set per mood when a scene is built */
+const RIM = { value: new THREE.Color(0, 0, 0) };
+const addRim = (m: THREE.MeshStandardMaterial) => {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uRim = RIM;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uRim;")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float fr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); float side = 1.0 - abs(dot(normal, upV)); totalEmissiveRadiance += uRim * fr * fr * fr * side; }");
+  };
+  m.customProgramCacheKey = () => "rim";
+};
+/** a soft physical material (the name stays from the toon kit so the builders below read the same) */
+const toon = (color: string, o: { map?: THREE.Texture; emissive?: string; ei?: number; side?: THREE.Side; transparent?: boolean; opacity?: number; rough?: number; flat?: boolean; norim?: boolean } = {}) => {
+  const k = `${color}|${o.map?.uuid ?? ""}|${o.emissive ?? ""}|${o.ei ?? 1}|${o.side ?? 0}|${o.opacity ?? 1}|${o.rough ?? 0.86}|${o.flat ? 1 : 0}|${o.norim ? 1 : 0}`;
+  let m = SMATS.get(k);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color, map: o.map ?? null, emissive: o.emissive ?? "#000000", emissiveIntensity: o.ei ?? 1, side: o.side ?? THREE.FrontSide,
+      transparent: o.transparent, opacity: o.opacity ?? 1, roughness: o.rough ?? 0.86, metalness: 0, flatShading: !!o.flat });
+    if (!o.norim) addRim(m);
+    SMATS.set(k, m);
+  }
+  return m;
+};
+type Mood = { sky: [string, string, string]; sun: string; sunI: number; dir: [number, number, number]; hemi: [string, string]; hemiI: number; env: number;
+  rim: string; rimI: number; fogNear: number; fogFar: number; exposure: number; lamps: number };
+/** day = the morning of 7 Nov 1940 (low November sun from the SSE, about 20° up); dusk = a summer evening of the galloping months */
+export const MOODS: Mood[] = [
+  { sky: ["#41618a", "#8eabc7", "#dde2e1"], sun: "#ffdfb0", sunI: 3.7, dir: [0.47, 0.34, -0.81], hemi: ["#b9cce0", "#39432f"], hemiI: 0.3, env: 0.55, rim: "#dce9ff", rimI: 0.45, fogNear: 650, fogFar: 12500, exposure: 1.0, lamps: 0 },
+  { sky: ["#1f2254", "#77508e", "#f4a67c"], sun: "#ff9a5c", sunI: 2.9, dir: [-0.84, 0.15, 0.52], hemi: ["#8a7fc7", "#2b2131"], hemiI: 0.35, env: 0.6, rim: "#ffbf95", rimI: 0.55, fogNear: 700, fogFar: 7000, exposure: 1.0, lamps: 1 },
+];
+const skyMat = (md: Mood, sd: THREE.Vector3) => new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
+  uniforms: { cT: { value: new THREE.Color(md.sky[0]) }, cM: { value: new THREE.Color(md.sky[1]) }, cH: { value: new THREE.Color(md.sky[2]) }, cS: { value: new THREE.Color(md.sun) }, sd: { value: sd.clone().normalize() } },
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 cT, cM, cH, cS, sd; varying vec3 vD;
+void main(){
+  vec3 d = normalize(vD); float h = d.y;
+  vec3 c = mix(mix(cH, cM, smoothstep(0.0, 0.13, h)), cT, smoothstep(0.13, 0.75, h));
+  if (h < 0.0) c = mix(cH, cH * 0.8, smoothstep(0.0, -0.25, h));
+  float a = max(dot(d, sd), 0.0);
+  c += cS * (0.22 * pow(a, 6.0) + 0.5 * pow(a, 48.0)) + cS * 1.4 * smoothstep(0.99972, 0.99985, a);
+  gl_FragColor = vec4(c, 1.0);
+  #include <colorspace_fragment>
+}`,
+});
+
 
 export const L = 853, HALF = L / 2, SIDE = 335, ANCH = HALF + SIDE, END = 900;
 export const DY = 61; // road surface above the water
@@ -27,10 +75,11 @@ export type Cue = {
   cars: number; // 1: opening-day traffic, 2: Nov 7 (Coatsworth's car + the tipped truck)
   slide: number; // car slide amplitude (m) for the Nov 7 car
   windX: number; // centre station of the close streaks
+  mood: number; // 0 day (7 Nov morning), 1 dusk (summer evening: lamps and headlights on)
   cut: number; // section cut: bridge parts with x < cut are cut away (1e9 = none), a pink cap shows the deck section
   camDeck: number; // 1: the camera is bolted to the deck at its own station (the horizon rolls)
 };
-const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, cut: -1e9, camDeck: 0 };
+const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, mood: 0, cut: -1e9, camDeck: 0 };
 
 export type Def = { w: number; th: number };
 /** deck displacement at station x: vertical w (m) and roll th (rad, + lifts the +z / north edge) */
@@ -309,6 +358,24 @@ const tower = (x: number) => {
   for (const z of [-GZ, GZ]) g.add(place(mesh(new THREE.BoxGeometry(5, 2.4, 2.2), toon("#6f857b"), { ink: 0.1 }), [0, H + 0.6, z])); // saddles
   return g;
 };
+let GLOW: THREE.Texture | null = null;
+/** additive soft glow (lamp halos, headlights) */
+const glowMat = (col: string, op: number) => {
+  GLOW ??= tex(128, 128, (cx) => { const g = cx.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.18, "rgba(255,255,255,.55)"); g.addColorStop(0.5, "rgba(255,255,255,.12)"); g.addColorStop(1, "rgba(255,255,255,0)"); cx.clearRect(0, 0, 128, 128); cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); }, [1, 1]);
+  return new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+};
+let GRASS: THREE.Texture | null = null;
+/** meadow patches in world metres (the extruded bluff's UVs are world coordinates) */
+const grassTex = () => GRASS ??= tex(512, 512, (cx) => {
+  cx.fillStyle = "#5d6c45"; cx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 140; i++) {
+    const x = hash(i * 3 + 1) * 512, y = hash(i * 7 + 2) * 512, r = 18 + hash(i * 11) * 70;
+    const g = cx.createRadialGradient(x, y, 0, x, y, r), col = ["93,112,64", "78,96,58", "104,110,66", "70,86,52"][i % 4];
+    g.addColorStop(0, `rgba(${col},.55)`); g.addColorStop(1, `rgba(${col},0)`); cx.fillStyle = g;
+    for (const [ox, oy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) { cx.save(); cx.translate(ox, oy); cx.fillRect(x - r, y - r, r * 2, r * 2); cx.restore(); }
+  }
+  for (let i = 0; i < 2600; i++) { cx.fillStyle = `rgba(${hash(i) > 0.5 ? "120,136,80" : "52,66,42"},.35)`; cx.fillRect(hash(i * 13) * 512, hash(i * 17) * 512, 2, 2); }
+}, [1 / 160, 1 / 160]);
 /** ground height of the bluff at |x| (shore profile below) */
 const groundAt = (ax: number) => (ax < 770 ? -6 : ax < 800 ? 0.5 + ((ax - 772) / 28) * 2.5 : ax < 835 ? 3 + ((ax - 800) / 35) * 37 : ax < 868 ? 40 + ((ax - 835) / 33) * 26 : 66 + ((ax - 868) / 232) * 6);
 /** ink hull that respects clipping planes */
@@ -338,11 +405,13 @@ const shore = (sign: number) => {
   const P: [number, number][] = [[770, -6], [772, 0.5], [800, 3], [835, 40], [868, 66], [1100, 72], [5000, 80], [5000, -6]];
   P.forEach(([x, y], i) => (i ? s.lineTo(sign * x, y) : s.moveTo(sign * x, y)));
   const geo = new THREE.ExtrudeGeometry(s, { depth: 9000, bevelEnabled: false, steps: 1 }).translate(0, 0, -4500);
-  return mesh(geo, toon("#5f6d47"), { ink: 0 });
+  return mesh(geo, toon("#ffffff", { map: grassTex(), norim: true, rough: 0.95 }), { ink: 0 });
 };
 const trees = (sign: number, n: number, seed: number) => {
-  const geo = new THREE.ConeGeometry(4.2, 17, 7).translate(0, 8.5, 0);
-  const im = new THREE.InstancedMesh(geo, toon("#ffffff"), n);
+  const geo = mergeGeos([new THREE.CylinderGeometry(0.5, 0.7, 4, 5).translate(0, 2, 0), new THREE.ConeGeometry(4.6, 8.5, 7).translate(0, 6.5, 0),
+    new THREE.ConeGeometry(3.6, 7.5, 7).translate(0, 10.5, 0), new THREE.ConeGeometry(2.4, 6.5, 7).translate(0, 14.5, 0)]).toNonIndexed();
+  geo.computeVertexNormals();
+  const im = new THREE.InstancedMesh(geo, toon("#ffffff", { flat: true, rough: 0.95 }), n);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
   const groundY = (ax: number) => (ax < 835 ? 40 + (ax - 800) : ax < 868 ? 40 + ((ax - 835) / 33) * 26 : 66 + ((ax - 868) / 232) * 6);
   for (let i = 0; i < n; i++) {
@@ -359,13 +428,19 @@ const trees = (sign: number, n: number, seed: number) => {
   return im;
 };
 /** a 1940 sedan: body, cabin, fenders, wheels (faces +x) */
-export const car = (col: string) => {
-  const g = new THREE.Group(), b = toon(col), dk = toon("#1d1b22"), gl = toon("#a9c3cf");
+export const car = (col: string, lit = 0) => {
+  const g = new THREE.Group(), b = toon(col, { rough: 0.5 }), dk = toon("#1d1b22"), gl = toon("#a9c3cf", { rough: 0.15 });
   g.add(place(mesh(new THREE.BoxGeometry(4.7, 0.75, 1.8), b, { ink: 0.035 }), [0, 0.7, 0]));
   g.add(place(mesh(new THREE.BoxGeometry(2.4, 0.8, 1.62), b, { ink: 0.035 }), [-0.35, 1.45, 0]));
   g.add(place(mesh(new THREE.BoxGeometry(2.3, 0.55, 1.66), gl), [-0.35, 1.47, 0]));
   g.add(place(mesh(new THREE.BoxGeometry(1.2, 0.4, 1.7), b, { ink: 0.03 }), [1.75, 1.08, 0], [0, 0, -0.18])); // hood slope
   for (const [x, z] of [[1.45, 0.82], [1.45, -0.82], [-1.5, 0.82], [-1.5, -0.82]]) g.add(place(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14), dk, { ink: 0.02 }), [x, 0.42, z], [Math.PI / 2, 0, 0]));
+  if (lit) for (const z of [0.6, -0.6]) {
+    g.add(place(mesh(new THREE.BoxGeometry(0.12, 0.24, 0.34), toon("#fff6d8", { emissive: "#ffe6a8", ei: 3 })), [2.37, 0.85, z]));
+    g.add(place(mesh(new THREE.BoxGeometry(0.1, 0.18, 0.26), toon("#ff5a4a", { emissive: "#ff2a1a", ei: 2.5 })), [-2.37, 0.85, z]));
+    const hl = new THREE.Sprite(glowMat("#ffe2a6", 0.9)); hl.scale.setScalar(2.6); hl.position.set(2.6, 0.85, z); g.add(hl);
+    const tl = new THREE.Sprite(glowMat("#ff4a3a", 0.7)); tl.scale.setScalar(1.3); tl.position.set(-2.55, 0.85, z); g.add(tl);
+  }
   return g;
 };
 export const truck = () => {
@@ -388,7 +463,7 @@ class Wind {
   constructor(public cue: Cue, public xc: number, n = 17) {
     const t = tex(512, 8, (cx) => { for (let x = 0; x < 512; x++) { const a = 0.5 + 0.5 * Math.pow(0.5 + 0.5 * Math.sin((x / 512) * Math.PI * 2 * 3), 3); cx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; cx.fillRect(x, 0, 1, 8); } });
     t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1); this.tex = t;
-    const mat = new THREE.MeshBasicMaterial({ map: t, color: "#ffffff", vertexColors: true, transparent: true, opacity: cue.windA, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ map: t, color: "#ffffff", vertexColors: true, transparent: true, opacity: cue.windA, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
     for (let i = 0; i < n; i++) {
       const y = -8 + (16 * (i + 0.5)) / n;
       const geo = new THREE.BufferGeometry(), pos = new Float32Array(this.NZ * 2 * 3), uv = new Float32Array(this.NZ * 2 * 2), col = new Float32Array(this.NZ * 2 * 4), idx: number[] = [];
@@ -433,17 +508,28 @@ class Wind {
 export const buildBridge = (o: SceneOpt = {}): Built => {
   const c: Cue = { ...DEF, ...(o.cue as Partial<Cue>) };
   const S = new THREE.Scene();
-  const sky = skyDome([[0, "#7e93a8"], [0.38, "#a9b8c6"], [0.5, "#cfd8df"], [0.56, "#9aaab6"], [1, "#6d8090"]]);
+  const md = MOODS[c.mood] ?? MOODS[0];
+  const sunDir = new THREE.Vector3(...md.dir).normalize();
+  // sky: gradient + sun glow; the same dome, alone, lights the scene as its environment (cool sky fill from above, warm horizon)
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat(md, sunDir)); sky.renderOrder = -10; sky.frustumCulled = false;
   S.add(sky);
-  S.fog = new THREE.Fog("#b8c4ce", 600, 5200);
-  S.add(new THREE.HemisphereLight("#dbe5ef", "#46524a", 1.25));
-  const sunL = new THREE.DirectionalLight("#fff4e2", 1.25);
+  const skyScene = new THREE.Scene(); skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), skyMat(md, sunDir)));
+  S.userData.skyScene = skyScene; S.userData.env = md.env; S.userData.exposure = md.exposure;
+  // haze: the fog takes the colour of the sky just above the horizon, so the far shore melts into it
+  const fogCol = new THREE.Color(md.sky[2]).lerp(new THREE.Color(md.sky[1]), 0.25);
+  S.fog = new THREE.Fog(fogCol, md.fogNear, md.fogFar);
+  S.add(new THREE.HemisphereLight(md.hemi[0], md.hemi[1], md.hemiI));
+  // key: one strong low sun from the side, crisp shadows that ground everything
+  const sunL = new THREE.DirectionalLight(md.sun, md.sunI);
   sunL.castShadow = true; sunL.shadow.mapSize.set(4096, 4096); sunL.shadow.bias = -0.0004; sunL.shadow.normalBias = 0.4;
   S.add(sunL, sunL.target);
+  // rim: the edges catch a cool (day) or warm (dusk) outline, in shadow too (a fresnel term in every structure material)
+  RIM.value.set(md.rim).multiplyScalar(md.rimI);
 
   // water + whitecaps (both drift with the wind, toward +z)
   const wt = waterTex(), ct = capTex();
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), toon("#ffffff", { map: wt }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), toon("#ffffff", { map: wt, rough: 0.34, norim: true }));
+  (water.material as THREE.MeshStandardMaterial).envMapIntensity = 0.55;
   water.rotation.x = -Math.PI / 2; water.receiveShadow = true; S.add(water);
   const caps = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: 0, depthWrite: false }));
   caps.rotation.x = -Math.PI / 2; caps.position.y = 0.15; S.add(caps);
@@ -503,15 +589,17 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
   for (let x = -END + 20; x < END - 10; x += 46) if (Math.abs(Math.abs(x) - HALF) > 8) lampX.push(x);
   const poleGeo = new THREE.CylinderGeometry(0.13, 0.17, 7, 6).translate(0, 3.5, 0);
   const headGeo = new THREE.BoxGeometry(0.32, 0.24, 1.1).translate(0, 7, 0.45);
-  const poles = new THREE.InstancedMesh(poleGeo, toon("#4a564f"), lampX.length * 2), heads = new THREE.InstancedMesh(headGeo, toon("#e9e2c8"), lampX.length * 2);
+  const poles = new THREE.InstancedMesh(poleGeo, toon("#4a564f"), lampX.length * 2), heads = new THREE.InstancedMesh(headGeo, md.lamps ? toon("#fff1cf", { emissive: "#ffcf86", ei: 2.2 }) : toon("#e9e2c8"), lampX.length * 2);
   poles.frustumCulled = heads.frustumCulled = false; S.add(poles, heads);
+  const halos: THREE.Sprite[] = [];
+  if (md.lamps) for (let i = 0; i < lampX.length * 2; i++) { const h = new THREE.Sprite(glowMat("#ffc477", 0.85)); h.scale.setScalar(7); S.add(h); halos.push(h); }
 
   // traffic
   type Rider = { g: THREE.Group; x: number; z: number; dir: number; v: number; tip?: boolean };
   const riders: Rider[] = [];
   if (c.cars === 1) {
     [["#2e3f63", -260, -2.8, -1, 12], ["#7a2f2f", -120, 2.8, 1, 13], ["#26402f", 60, -2.8, -1, 12.5], ["#8a6a2a", 210, 2.8, 1, 11.5], ["#3b3b46", 330, -2.8, -1, 13]].forEach(([col, x, z, dir, v]) => {
-      const g = car(col as string); S.add(g); riders.push({ g, x: x as number, z: z as number, dir: dir as number, v: v as number });
+      const g = car(col as string, md.lamps); S.add(g); riders.push({ g, x: x as number, z: z as number, dir: dir as number, v: v as number });
     });
   } else if (c.cars === 2) {
     const g = car("#5b2a33"); S.add(g); riders.push({ g, x: HALF - 137, z: -2.6, dir: -1, v: 0 });
@@ -540,8 +628,8 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
     const parts: [number, number, number, number][] = [[-GZ - 0.18, -1.5, -GZ + 0.18, 0.9], [GZ - 0.18, -1.5, GZ + 0.18, 0.9], [-GZ - 0.5, 0.78, -GZ + 0.5, 0.95], [GZ - 0.5, 0.78, GZ + 0.5, 0.95],
       [-GZ - 0.5, -1.55, -GZ + 0.5, -1.38], [GZ - 0.5, -1.55, GZ + 0.5, -1.38], [-GZ, -0.15, GZ, 0.28], [-GZ, -0.66, GZ, -0.54]];
     const g = mergeGeos(parts.map((q) => R(...q))).rotateY(-Math.PI / 2), gi = mergeGeos(parts.map((q) => R(...q, 0.09))).rotateY(-Math.PI / 2);
-    cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#ff3d9a", side: THREE.DoubleSide, fog: false }));
-    const capInk = new THREE.Mesh(gi, new THREE.MeshBasicMaterial({ color: "#241726", side: THREE.DoubleSide, fog: false })); capInk.position.x = 0.04; cap.add(capInk);
+    cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#ff3d9a", side: THREE.DoubleSide, fog: false, toneMapped: false }));
+    const capInk = new THREE.Mesh(gi, new THREE.MeshBasicMaterial({ color: "#241726", side: THREE.DoubleSide, fog: false, toneMapped: false })); capInk.position.x = 0.04; cap.add(capInk);
     cap.frustumCulled = false; S.add(cap);
   }
   // wind
@@ -567,7 +655,7 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
       sky.position.copy(cam.p);
       // sun + shadow box around what the camera looks at
       const dist = cam.p.distanceTo(cam.q), half = clamp(dist * 0.55, 40, 1100);
-      sunL.target.position.copy(cam.q); sunL.position.copy(cam.q).add(new THREE.Vector3(-0.5, 1, 0.35).multiplyScalar(half * 2 + 200));
+      sunL.target.position.copy(cam.q); sunL.position.copy(cam.q).addScaledVector(sunDir, half * 2 + 200);
       const sc2 = sunL.shadow.camera; sc2.left = -half; sc2.right = half; sc2.top = half; sc2.bottom = -half; sc2.near = 1; sc2.far = half * 6 + 600; sc2.updateProjectionMatrix();
       // water drifts with the wind; whitecaps grow with it
       wt.offset.set(0, -t * 0.004); ct.offset.set(t * 0.002, -t * 0.03);
@@ -625,7 +713,9 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
             pA.applyMatrix4(piece.M); qa.setFromRotationMatrix(piece.M); q.premultiply(qa);
             if (piece.drop > DY + 20) sc.set(0, 0, 0);
           }
-          m.compose(pA, q, sc); poles.setMatrixAt(li, m); heads.setMatrixAt(li, m); li++;
+          m.compose(pA, q, sc); poles.setMatrixAt(li, m); heads.setMatrixAt(li, m);
+          if (halos[li]) { halos[li].position.set(0, 6.85, 0.8).applyMatrix4(m); halos[li].visible = sc.x > 0; }
+          li++;
         }
       }
       poles.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;

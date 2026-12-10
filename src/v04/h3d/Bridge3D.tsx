@@ -12,11 +12,19 @@ export type BridgeShot = { t: number; opt: SceneOpt };
 const World: React.FC<{ t: number; opt: SceneOpt }> = ({ t, opt }) => {
   const { gl, camera } = useThree();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const W = useMemo(() => buildBridge(opt), [JSON.stringify(opt.cue ?? {})]);
+  const W = useMemo(() => {
+    const w = buildBridge(opt);
+    // image-based fill: the sky dome alone, prefiltered, lights every surface (cool from above, warm from the horizon)
+    const pm = new THREE.PMREMGenerator(gl);
+    w.scene.environment = pm.fromScene(w.scene.userData.skyScene as THREE.Scene, 0.02, 1, 1000).texture;
+    w.scene.environmentIntensity = (w.scene.userData.env as number) ?? 1;
+    pm.dispose();
+    return w;
+  }, [JSON.stringify(opt.cue ?? {})]);
   const box = useMemo<SceneOpt>(() => ({}), []);
   useLayoutEffect(() => {
     Object.assign(box, opt);
-    gl.toneMapping = THREE.NoToneMapping; gl.outputColorSpace = THREE.SRGBColorSpace; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.localClippingEnabled = true;
+    gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = (W.scene.userData.exposure as number) ?? 1; gl.outputColorSpace = THREE.SRGBColorSpace; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.localClippingEnabled = true;
     const c = W.update(t), cam = camera as THREE.PerspectiveCamera;
     cam.position.copy(c.p); cam.up.copy((c as { up?: THREE.Vector3 }).up ?? new THREE.Vector3(0, 1, 0)); cam.lookAt(c.q); cam.fov = c.fov; cam.near = 0.3; cam.far = 14000; cam.updateProjectionMatrix();
   }, [t, W, gl, camera, opt, box]);

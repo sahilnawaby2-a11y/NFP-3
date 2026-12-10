@@ -18,6 +18,9 @@ export const TEST_SHOTS: BridgeShot[] = [
   { t: 7.5, opt: { cue: { ...TW, fall: 6 }, keys: [[0, [120, 85, -620], [120, 45, 0], 36]], drift: 0 } },
   { t: 11.1, opt: { cue: { ...TW, fall: 6 }, keys: [[0, [120, 85, -620], [120, 45, 0], 36]], drift: 0 } },
   { t: 40, opt: { cue: { ...TW, fall: 6 }, keys: [[0, [900, 200, -700], [0, 40, 0], 34]], drift: 0 } },
+  // dusk: the galloping months (summer 1940), lamps and headlights on
+  { t: 2.2, opt: { cue: { mood: 1, cars: 1, vA: 1.4, vN: 3 }, keys: [[0, [760, 120, -760], [-150, 62, 120], 30]], drift: 0 } },
+  { t: 1.14, opt: { cue: { mood: 1, vA: 1.5, vN: 4, cars: 1 }, keys: [[0, [420, DY + 1.7, -2.8], [-300, DY + 0.6, -2.8], 14]], drift: 0 } },
 ];
 export const V04Comps: React.FC = () => (
   <>

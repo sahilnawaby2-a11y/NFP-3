@@ -14,6 +14,12 @@
 - Structure: cold open, then about 6 chapters, about 8–10 minutes in all.
 - Real people appear only as name cards: no real faces, no cloned voices.
 
+## 3D lighting (from the user's reference, uploads/ref-lighting-002.mp4)
+- The user wants the "premium low-poly" look: one strong low key sun from the side with crisp shadows, a cool sky fill (the sky dome as the environment light), a rim on the edges, warm glows and haze behind.
+- Code: `src/v04/h3d/bridge.ts` → `MOODS` (0 day, 1 dusk), `skyMat`, `addRim` (fresnel rim, off on flat road, ground and water), physical materials via the local `toon()`; tone mapping Neutral and the PMREM sky in `Bridge3D.tsx`.
+- Dusk mood (purple to peach sky, lamp halos, headlights) for the happy "before" parts; day mood for the disaster.
+- Free model sites (kenney.nl) refuse automatic downloads from the cloud; trees and cars are built in code.
+
 ## Videos
 | # | Title | Status |
 |---|---|---|
