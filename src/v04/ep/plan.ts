@@ -45,7 +45,7 @@ export const W = [timing(w0 as Wd[], LEAD0), ...[w1, w2, w3, w4, w5, w6].map((w)
 
 /** one shot: id (the chapter maps it to a component), start (chapter seconds), 3D or not, how it comes in */
 export type Sh = { id: string; at: number; d3?: boolean; cut?: boolean };
-const a0 = W[0].at, a1 = W[1].at, a2 = W[2].at, a3 = W[3].at;
+const a0 = W[0].at, a1 = W[1].at, a2 = W[2].at, a3 = W[3].at, a4 = W[4].at, a5 = W[5].at, a6 = W[6].at;
 export const PLAN: Record<number, Sh[]> = {
   0: [
     { id: "drone", at: 0, d3: true },
@@ -117,6 +117,44 @@ export const PLAN: Record<number, Sh[]> = {
     { id: "snap", at: a3(20) - 0.15, d3: true, cut: true },
     { id: "fall", at: a3(21) - 0.15, d3: true, cut: true },
     { id: "film", at: a3(22) - 0.3 },
+  ],
+  4: [
+    { id: "card", at: 0 },
+    { id: "word", at: a4(0) - 0.3 },
+    { id: "swing", at: a4(1) - 0.3 },
+    { id: "story", at: a4(2) - 0.3 },
+    { id: "book", at: a4(3) - 0.25 },
+    { id: "problem", at: a4(4) - 0.3 },
+    { id: "clocks", at: a4(6) - 0.3 },
+    { id: "who", at: a4(8) - 0.3 },
+    { id: "did", at: a4(9) - 0.15, d3: true, cut: true },
+    { id: "side", at: a4(10) - 0.3 },
+    { id: "tilt", at: a4(12) - 0.15, d3: true, cut: true },
+    { id: "push", at: a4(13) - 0.15, d3: true, cut: true },
+    { id: "back", at: a4(14) - 0.15, d3: true, cut: true },
+    { id: "loop", at: a4(15) - 0.3 },
+    { id: "flag", at: a4(18) - 0.3 },
+    { id: "paper", at: a4(20) - 0.3 },
+  ],
+  5: [
+    { id: "card", at: 0 },
+    { id: "gone", at: a5(0) - 0.3, d3: true },
+    { id: "stack", at: a5(1) - 0.3 },
+    { id: "agent", at: a5(3) - 0.3 },
+    { id: "claim", at: a5(6) - 0.3 },
+    { id: "scrap", at: a5(9) - 0.3 },
+  ],
+  6: [
+    { id: "card", at: 0 },
+    { id: "years", at: a6(0) - 0.3 },
+    { id: "truss", at: a6(1) - 0.3 },
+    { id: "tunnel", at: a6(2) - 0.3 },
+    { id: "others", at: a6(3) - 0.3 },
+    { id: "plan", at: a6(4) - 0.3 },
+    { id: "reef", at: a6(5) - 0.3 },
+    { id: "cheap", at: a6(8) - 0.15, d3: true, cut: true },
+    { id: "next", at: a6(9) - 0.3 },
+    { id: "end", at: a6(10) - 0.3 },
   ],
 };
 

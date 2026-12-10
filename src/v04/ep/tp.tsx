@@ -210,3 +210,15 @@ export const NameCard: React.FC<{ x: number; y: number; t: number; at: number; o
     </g>
   );
 };
+/** a caption over a 3D shot: text on a dark backing so it reads over sky or water */
+export const Cap: React.FC<{ x: number; y: number; s?: number; t: number; at: number; out?: number; pink?: boolean; children: string }> = ({ x, y, s = 54, t, at, out = 1e9, pink, children }) => {
+  const a = k(t, at, 0.25) * (1 - k(t, out, 0.25));
+  if (a <= 0) return null;
+  const w = children.length * s * 0.43 + 56;
+  return (
+    <g opacity={a} transform={`translate(0 ${10 * (1 - easeOut(k(t, at, 0.3)))})`}>
+      <rect x={x - w / 2} y={y - s * 0.95} width={w} height={s * 1.35} rx={8} fill="rgba(8,11,38,.78)" stroke={pink ? C.pink : C.line} strokeWidth="2" />
+      <T x={x} y={y} s={s} f={BIG} c={pink ? C.pink : C.white} anchor="middle" ls={4}>{children}</T>
+    </g>
+  );
+};

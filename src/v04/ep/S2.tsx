@@ -31,7 +31,7 @@ const Build: ShotFC = ({ t, f }) => {
       <svg width={1920} height={1080} style={ABS}>
         <BlueDefs />
         <g transform={`translate(960 ${BY}) scale(${SC}) translate(-960 -760)`}>
-          <Elevation ground={1} towers={1} cables={1} hangers={0.62 + 0.25 * k(t, t0, 2.4)} deck={0.55 + 0.3 * k(t, t0, 2.4)} twist={2.2 * ko(t, a(0, "moving") - 0.2, 0.6)} tt={t * 1.4} lw={0.7} />
+          <Elevation ground={1} towers={1} cables={1} hangers={0.62 + 0.25 * k(t, t0, 2.4)} deck={0.55 + 0.3 * k(t, t0, 2.4)} twist={4 * ko(t, a(0, "moving") - 0.2, 0.6)} tt={t * 1.4} lw={0.7} />
         </g>
         {/* a crane on the half-built deck */}
         <g stroke={C.amber} strokeWidth="3" fill="none" opacity={ko(t, t0 + 0.2)} transform="translate(1180 540)">
@@ -53,8 +53,7 @@ const Dusk = shot3D(clk("dusk", 1.5), {
   keys: [K(1.5, [760, 130, -780], [-150, 62, 120], 30), K(6.5, [640, 105, -640], [-150, 62, 120], 30)],
 }, ({ t }) => (
   <HudSvg>
-    <Chip t={t} at={a(1, "light") - 0.2} out={P.gertie + 0.1} big="A LIGHT BREEZE" small="THE ROAD RISES AND FALLS" smallAt={a(1, "rise") - 0.1} />
-    <T x={1500} y={880} s={46} f={BIG} c={C.white} anchor="middle" ls={4} a={ko(t, a(1, "several") - 0.1)} glow>WAVES · SEVERAL FEET HIGH</T>
+    <Chip t={t} at={a(1, "light") - 0.2} out={P.gertie + 0.1} big="A LIGHT BREEZE" small="THE ROAD RISES AND FALLS · WAVES SEVERAL FEET HIGH" smallAt={a(1, "rise") - 0.1} />
   </HudSvg>
 ));
 const Gertie = shot3D(clk("gertie", 3), {
@@ -260,6 +259,13 @@ const Prof: ShotFC = ({ t, f }) => {
         <BlueDefs />
         <g opacity={ko(t, t0 + 0.1, 0.4)}>
           <T x={960} y={190} s={30} f={MONO} c={C.line} anchor="middle" ls={8}>UNIVERSITY OF WASHINGTON · SEATTLE</T>
+        </g>
+        {/* the campus hall, until the tunnel is drawn */}
+        <g opacity={ko(t, t0 + 0.2, 0.5) * (1 - k(t, a(11, "built") - 0.4, 0.4))} stroke={C.white} fill="none" strokeWidth="3">
+          <path d="M560 760 H1360 M600 760 V480 H1320 V760 M560 480 L960 320 L1360 480 Z" {...drawP(ko(t, t0 + 0.2, 1.2))} />
+          {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${660 + i * 86} 500 V740`} strokeWidth="6" opacity={ko(t, t0 + 0.6 + i * 0.06, 0.3)} />)}
+          <circle cx={960} cy={420} r={34} strokeWidth="2.5" opacity={ko(t, t0 + 1.0)} />
+          <path d="M880 760 V640 Q960 590 1040 640 V760" strokeWidth="3" opacity={ko(t, t0 + 1.1)} />
         </g>
         {/* the tunnel: intake, fan, test section, diffuser */}
         <g opacity={ko(t, a(11, "built") - 0.3, 0.4)} stroke={C.white} fill="none" strokeWidth="4">
