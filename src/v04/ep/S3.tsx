@@ -125,7 +125,9 @@ const Coats = shot3D((t) => t, pc([K(P.coats, [CX - 6, DY + 1.0, 3.6], [CX, DY +
     <NameCard x={90} y={920} t={t} at={a(10, "Leonard") - 0.1} out={P.tubby + 0.1} name="LEONARD COATSWORTH" role="EDITOR · TACOMA NEWS TRIBUNE" />
   </HudSvg>
 ));
-const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.4, DY + 1.8, 2.3], [CX + 0.9, DY + 1.4, -2.6], 30), K(P.slide, [CX + 0.6, DY + 1.75, 1.9], [CX + 0.9, DY + 1.4, -2.6], 27)], { cue: { ...DECKP, slide: 0.35, hero: 0 }, dof: 9, shake: 0.002 }), ({ t }) => (
+const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.4, DY + 1.8, 2.3], [CX + 0.9, DY + 1.4, -2.6], 30), K(P.slide, [CX + 0.6, DY + 1.75, 1.9], [CX + 0.9, DY + 1.4, -2.6], 27)], { cue: { ...DECKP, slide: 0.35, hero: 0, camDeck: 0 }, dof: 0, shake: 0.002,
+  // inside the car, from the passenger seat looking back at the rear seat: wherever the car slides, Tubby stays in frame
+  rig: { car: 0, a: [[0.6, 1.52, 0.32], [-1.0, 1.0, -0.05], 64], b: [[0.45, 1.5, 0.28], [-1.0, 0.98, -0.05], 58], t0: P.tubby, t1: P.slide, roll: 1 } }), ({ t }) => (
   <HudSvg>
     <NameCard x={90} y={920} t={t} at={a(11, "dog") - 0.1} out={P.slide + 0.1} name="TUBBY" role="THREE-LEGGED COCKER SPANIEL" pink />
   </HudSvg>
