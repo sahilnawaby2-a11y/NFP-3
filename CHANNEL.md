@@ -30,4 +30,4 @@
 | # | Title | Status |
 |---|---|---|
 | 001 | The Antwerp Diamond Heist | delivered (`videos/03-antwerp-heist`) |
-| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | script approved; 7 chapters built (`src/v04/ep`), code-made music + 3D world sound (`videos/04-tacoma-bridge/ep/audio.py`), render via `ep/render.py` (2D swiftshader, 3D swangle) |
+| 002 | The Bridge That Danced Itself to Death (Tacoma Narrows) | delivered 2026-12-10: 8:34, 1080p HEVC (`toonprint-002-youtube.mp4`, 91 MB) + phone 720p; chapters/description in `videos/04-tacoma-bridge/YOUTUBE.md`; 7 chapters in `src/v04/ep`, code-made music + 3D world sound (`ep/audio.py`), render `ep/render.py`, master `ep/finish.py` |
