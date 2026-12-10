@@ -9,12 +9,12 @@ BUDGET = float(os.environ.get("BUDGET", "1e9")); T0 = time.time()
 B = "out/ep2/bundle"
 os.makedirs("out/ep2", exist_ok=True)
 if not os.path.exists(f"{B}/index.html"):
-    subprocess.run(["npx", "remotion", "bundle", "src/index.ts", B, "--log=error"], check=True)
+    subprocess.run(["npx", "remotion", "bundle", "src/index.ts", f"--out-dir={B}", "--log=error"], check=True)
 subprocess.run(["npx", "esbuild", "src/v04/ep/plan.ts", "--bundle", "--platform=node", "--format=cjs", "--outfile=out/ep2/plan.cjs", "--log-level=error"], check=True)
 
 def frames_of(n):
     if not hasattr(frames_of, "c"):
-        out = subprocess.run(["npx", "remotion", "compositions", B, "--log=error"], capture_output=True, text=True).stdout
+        out = subprocess.run(["npx", "remotion", "compositions", B], capture_output=True, text=True).stdout
         frames_of.c = {p[0]: int(p[3]) for p in (l.split() for l in out.splitlines()) if p and p[0].startswith("V04E-S") and len(p) > 3 and p[3].isdigit()}
     return frames_of.c[f"V04E-S{n}"]
 
