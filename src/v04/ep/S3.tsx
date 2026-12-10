@@ -52,8 +52,8 @@ const CAST: Cast = {
     },
   ],
   dog: [
-    [0, -0.9, 1.02, 0, "sit"],
-    [tGet - 0.6, -0.9, 1.0, 0.1, "cower"],
+    [0, -0.9, 1.12, 0, "sit"],
+    [tGet - 0.6, -0.9, 1.08, 0.1, "cower"],
     [tOpen, -0.3, 0.85, -0.75, "cower"],
     [tBite - 0.05, -0.15, 0.8, -0.98, "bite"],
     [tBite + 0.9, -0.5, 0.8, -0.5, "cower"],
@@ -125,7 +125,7 @@ const Coats = shot3D((t) => t, pc([K(P.coats, [CX - 6, DY + 1.0, 3.6], [CX, DY +
     <NameCard x={90} y={920} t={t} at={a(10, "Leonard") - 0.1} out={P.tubby + 0.1} name="LEONARD COATSWORTH" role="EDITOR · TACOMA NEWS TRIBUNE" />
   </HudSvg>
 ));
-const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.3, DY + 1.55, 0.2], [CX + 0.9, DY + 1.25, -2.6], 38), K(P.slide, [CX + 0.5, DY + 1.5, -0.1], [CX + 0.9, DY + 1.25, -2.6], 33)], { cue: { ...DECKP, slide: 0.35, hero: 0 }, dof: 9, shake: 0.002 }), ({ t }) => (
+const Tubby = shot3D((t) => t, pc([K(P.tubby, [CX + 0.4, DY + 1.8, 2.3], [CX + 0.9, DY + 1.4, -2.6], 30), K(P.slide, [CX + 0.6, DY + 1.75, 1.9], [CX + 0.9, DY + 1.4, -2.6], 27)], { cue: { ...DECKP, slide: 0.35, hero: 0 }, dof: 9, shake: 0.002 }), ({ t }) => (
   <HudSvg>
     <NameCard x={90} y={920} t={t} at={a(11, "dog") - 0.1} out={P.slide + 0.1} name="TUBBY" role="THREE-LEGGED COCKER SPANIEL" pink />
   </HudSvg>
@@ -198,7 +198,7 @@ const Band: ShotFC = ({ t, f }) => {
           <path d={`M${bx} ${cy(bx) + 14} L760 820 M${bx} ${cy(bx) + 14} L1160 820`} stroke={sl > 0.3 ? C.pink : C.cyan} strokeWidth="4" />
           <rect x={bx - 34} y={cy(bx) - 30} width={68} height={60} rx={8} fill={sl > 0.3 ? "rgba(255,61,154,.25)" : "rgba(158,240,255,.2)"} stroke={sl > 0.3 ? C.pink : C.cyan} strokeWidth="4" />
           {[-18, 0, 18].map((d) => <circle key={d} cx={bx + d} cy={cy(bx) - 18} r={5} fill={C.white} />)}
-          <T x={bx} y={cy(bx) - 52} s={24} f={MONO} c={sl > 0.3 ? C.pink : C.cyan} anchor="middle" ls={3}>CABLE BAND</T>
+          <T x={bx + 52} y={cy(bx) + 62} s={24} f={MONO} c={sl > 0.3 ? C.pink : C.cyan} ls={3}>CABLE BAND</T>
           {sl > 0 && <path d={`M1030 ${cy(1030) - 70} H${1030 - 120 * sl} l18 -12 M${1030 - 120 * sl} ${cy(1030) - 70} l18 12`} stroke={C.pink} strokeWidth="5" fill="none" opacity={sl} />}
         </g>
         {/* uneven halves */}

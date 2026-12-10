@@ -45,7 +45,7 @@ export const W = [timing(w0 as Wd[], LEAD0), ...[w1, w2, w3, w4, w5, w6].map((w)
 
 /** one shot: id (the chapter maps it to a component), start (chapter seconds), 3D or not, how it comes in */
 export type Sh = { id: string; at: number; d3?: boolean; cut?: boolean };
-const a0 = W[0].at, a3 = W[3].at;
+const a0 = W[0].at, a1 = W[1].at, a2 = W[2].at, a3 = W[3].at;
 export const PLAN: Record<number, Sh[]> = {
   0: [
     { id: "drone", at: 0, d3: true },
@@ -64,6 +64,36 @@ export const PLAN: Record<number, Sh[]> = {
     { id: "calc", at: a0(7) - 0.2 },
     { id: "school", at: a0(9) - 0.2 },
     { id: "title", at: a0(10) - 0.2 },
+  ],
+  1: [
+    { id: "card", at: 0 },
+    { id: "map", at: a1(0) - 0.3 },
+    { id: "eld", at: a1(3) - 0.3 },
+    { id: "moi", at: a1(6) - 0.3 },
+    { id: "girder", at: a1(8) - 0.3 },
+    { id: "open", at: a1(10) - 0.15, d3: true, cut: true },
+    { id: "build", at: a1(12) - 0.35 },
+    { id: "width", at: a1(17) - 0.3 },
+    { id: "depth", at: a1(18) - 0.3 },
+    { id: "solid", at: a1(19) - 0.3 },
+    { id: "push", at: a1(22) - 0.3 },
+  ],
+  2: [
+    { id: "card", at: 0 },
+    { id: "build", at: a2(0) - 0.3 },
+    { id: "dusk", at: a2(1) - 0.2, d3: true },
+    { id: "gertie", at: a2(2) - 0.15, d3: true, cut: true },
+    { id: "opened", at: a2(3) - 0.15, d3: true, cut: true },
+    { id: "pov", at: a2(4) - 0.15, d3: true, cut: true },
+    { id: "ride", at: a2(5) - 0.15, d3: true, cut: true },
+    { id: "fixA", at: a2(6) - 0.3 },
+    { id: "fixB", at: a2(8) - 0.2, cut: true },
+    { id: "fixC", at: a2(9) - 0.2, cut: true },
+    { id: "prof", at: a2(10) - 0.3 },
+    { id: "model", at: a2(12) - 0.25, cut: true },
+    { id: "quote", at: a2(14) - 0.3 },
+    { id: "cal", at: a2(15) - 0.3 },
+    { id: "late", at: a2(16, "later") + 0.15, d3: true, cut: true },
   ],
   3: [
     { id: "card", at: 0 },

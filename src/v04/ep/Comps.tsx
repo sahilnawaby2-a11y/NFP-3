@@ -3,10 +3,14 @@ import React from "react";
 import { Composition } from "remotion";
 import { LookOf } from "./tp";
 import { S0, S0_FRAMES, S0_LOOK } from "./S0";
+import { S1, S1_FRAMES, S1_LOOK } from "./S1";
+import { S2, S2_FRAMES, S2_LOOK } from "./S2";
 import { S3, S3_FRAMES, S3_LOOK } from "./S3";
 
 const CH: [string, React.FC<{ t0?: number }>, number, number[]][] = [
   ["S0", S0, S0_FRAMES, S0_LOOK],
+  ["S1", S1, S1_FRAMES, S1_LOOK],
+  ["S2", S2, S2_FRAMES, S2_LOOK],
   ["S3", S3, S3_FRAMES, S3_LOOK],
 ];
 export const Ep2Comps: React.FC = () => (
