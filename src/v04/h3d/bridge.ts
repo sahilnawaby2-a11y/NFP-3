@@ -8,6 +8,13 @@
 import * as THREE from "three";
 import { mesh, place, clamp, ease, easeOut, ramp, hash, camAt, CamKey, tex } from "../../v03/h3d/kit";
 import { Built, SceneOpt } from "../../v03/h3d/scenes";
+import { car30 } from "./car30";
+
+/** a camera bolted to a car: local positions (car frame, front = +x) eased from a to b between scene times t0 and t1 */
+export type RigKey = [[number, number, number], [number, number, number], number];
+export type Rig = { car: number; a: RigKey; b: RigKey; t0: number; t1: number; roll?: number };
+/** scene options: keyframed camera (keys) or a car rig, handheld shake (fraction of the look distance), lens blur (cInf) */
+export type BridgeOpt = SceneOpt & { rig?: Rig; shake?: number; dof?: number };
 
 /* ───────────── light: physical materials + moods (key sun from the side, cool sky fill, rim, glow + haze) ───────────── */
 const SMATS = new Map<string, THREE.MeshStandardMaterial>();
@@ -75,11 +82,12 @@ export type Cue = {
   cars: number; // 1: opening-day traffic, 2: Nov 7 (Coatsworth's car + the tipped truck)
   slide: number; // car slide amplitude (m) for the Nov 7 car
   windX: number; // centre station of the close streaks
+  hero: number; // index of the car that gets a cabin interior (POV shots), -1 none
   mood: number; // 0 day (7 Nov morning), 1 dusk (summer evening: lamps and headlights on)
   cut: number; // section cut: bridge parts with x < cut are cut away (1e9 = none), a pink cap shows the deck section
   camDeck: number; // 1: the camera is bolted to the deck at its own station (the horizon rolls)
 };
-const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, mood: 0, cut: -1e9, camDeck: 0 };
+const DEF: Cue = { vA: 0, vN: 2, vF: 0.22, v2A: 0, v2N: 9, v2F: 0.6, tw0: 1e9, twA: 0.04, twGrow: 0.02, twMax: 0.7, twF: 0.2, slip: 1e9, fall: 1e9, wind: 0, windA: 0.5, cars: 0, slide: 0, windX: HALF - 150, hero: -1, mood: 0, cut: -1e9, camDeck: 0 };
 
 export type Def = { w: number; th: number };
 /** deck displacement at station x: vertical w (m) and roll th (rad, + lifts the +z / north edge) */
@@ -505,7 +513,7 @@ class Wind {
 }
 
 /* ───────────── the scene ───────────── */
-export const buildBridge = (o: SceneOpt = {}): Built => {
+export const buildBridge = (o: BridgeOpt = {}): Built => {
   const c: Cue = { ...DEF, ...(o.cue as Partial<Cue>) };
   const S = new THREE.Scene();
   const md = MOODS[c.mood] ?? MOODS[0];
@@ -599,10 +607,10 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
   const riders: Rider[] = [];
   if (c.cars === 1) {
     [["#2e3f63", -260, -2.8, -1, 12], ["#7a2f2f", -120, 2.8, 1, 13], ["#26402f", 60, -2.8, -1, 12.5], ["#8a6a2a", 210, 2.8, 1, 11.5], ["#3b3b46", 330, -2.8, -1, 13]].forEach(([col, x, z, dir, v]) => {
-      const g = car(col as string, md.lamps); S.add(g); riders.push({ g, x: x as number, z: z as number, dir: dir as number, v: v as number });
+      const g = car30(col as string, { lit: md.lamps, interior: riders.length === c.hero, glow: glowMat }); S.add(g); riders.push({ g, x: x as number, z: z as number, dir: dir as number, v: v as number });
     });
   } else if (c.cars === 2) {
-    const g = car("#5b2a33"); S.add(g); riders.push({ g, x: HALF - 137, z: -2.6, dir: -1, v: 0 });
+    const g = car30("#5b2a33", { interior: c.hero === 0 }); S.add(g); riders.push({ g, x: HALF - 137, z: -2.6, dir: -1, v: 0 });
     const tk = truck(); S.add(tk); riders.push({ g: tk, x: HALF - 60, z: 2.2, dir: -1, v: 0, tip: true });
   }
 
@@ -651,7 +659,9 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
   return {
     scene: S,
     update: (t) => {
-      const cam = camAt(o.keys ?? keys, t, o.drift ?? 0.3, 4);
+      const cam = camAt(o.keys ?? keys, t, o.drift ?? 0.3, 4) as { p: THREE.Vector3; q: THREE.Vector3; fov: number; up?: THREE.Vector3 };
+      const rg = o.rig, rr = rg ? riders[rg.car] : undefined;
+      if (rr) { const xr = rr.x + rr.dir * rr.v * t; cam.q.set(xr, DY + 1, rr.z); cam.p.set(xr - rr.dir * 12, DY + 4, rr.z - 6); }
       sky.position.copy(cam.p);
       // sun + shadow box around what the camera looks at
       const dist = cam.p.distanceTo(cam.q), half = clamp(dist * 0.55, 40, 1100);
@@ -659,7 +669,7 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
       const sc2 = sunL.shadow.camera; sc2.left = -half; sc2.right = half; sc2.top = half; sc2.bottom = -half; sc2.near = 1; sc2.far = half * 6 + 600; sc2.updateProjectionMatrix();
       // water drifts with the wind; whitecaps grow with it
       wt.offset.set(0, -t * 0.004); ct.offset.set(t * 0.002, -t * 0.03);
-      (caps.material as THREE.MeshBasicMaterial).opacity = clamp(c.windA, 0, 0.6) * (c.wind ? 1 : 0.5);
+      (caps.material as THREE.MeshBasicMaterial).opacity = clamp(c.windA, 0, 0.6) * (c.wind ? 1 : 0.5) * (md.lamps ? 0.25 : 1); // the galloping months were calm
 
       const F = fallen(t);
       for (const k of main) k.update(c, t, () => 0);
@@ -733,6 +743,14 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
         const piece = main.find((k) => x >= k.x0 && x <= k.x1 && t >= k.rel);
         if (piece) { r.g.position.applyMatrix4(piece.M); qa.setFromRotationMatrix(piece.M); r.g.quaternion.premultiply(qa); r.g.visible = piece.drop < DY + 10; }
       }
+      if (rg && rr) {
+        rr.g.updateMatrixWorld();
+        const u = ease(clamp((t - rg.t0) / Math.max(0.01, rg.t1 - rg.t0)));
+        cam.p.fromArray(rg.a[0]).lerp(pB.fromArray(rg.b[0]), u).applyMatrix4(rr.g.matrixWorld);
+        cam.q.fromArray(rg.a[1]).lerp(pB.fromArray(rg.b[1]), u).applyMatrix4(rr.g.matrixWorld);
+        cam.fov = rg.a[2] + (rg.b[2] - rg.a[2]) * u;
+        if (rg.roll) cam.up = new THREE.Vector3(0, 1, 0).lerp(new THREE.Vector3(0, 1, 0).applyQuaternion(rr.g.quaternion), rg.roll).normalize();
+      }
       wind?.update(t);
       if (cap) { deformAt(c, c.cut, t, d); cap.position.set(c.cut - 0.02, DY + d.w, 0); cap.rotation.set(-d.th, 0, 0); cap.visible = t < c.fall; }
       // splashes where pieces hit the water: a spray wall along the piece, then a spreading foam ring
@@ -760,6 +778,13 @@ export const buildBridge = (o: SceneOpt = {}): Built => {
         const roll = (v: THREE.Vector3) => { const y = v.y - DY, z = v.z; v.set(v.x, DY + dc.w + z * sn + y * cs, z * cs - y * sn); };
         roll(cam.p); roll(cam.q);
         (cam as { up?: THREE.Vector3 }).up = new THREE.Vector3(0, cs, -sn);
+      }
+      // handheld: a little organic drift of the aim (fraction of the look distance)
+      if (o.shake) {
+        const A = o.shake * cam.p.distanceTo(cam.q), nz = (f: number, sd: number) => Math.sin(t * f + sd) * 0.5 + Math.sin(t * f * 2.17 + sd * 1.7) * 0.3 + Math.sin(t * f * 4.31 + sd * 2.3) * 0.2;
+        dir.copy(cam.q).sub(cam.p).normalize();
+        const rt = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), uv = new THREE.Vector3().crossVectors(rt, dir);
+        cam.q.addScaledVector(rt, nz(1.7, 1) * A).addScaledVector(uv, nz(2.1, 4) * A);
       }
       return cam;
     },
