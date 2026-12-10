@@ -476,6 +476,16 @@ const Solid: ShotFC = ({ t, f }) => {
       <svg width={1920} height={1080} style={ABS}>
         <BlueDefs />
         <T x={960} y={170} s={70} f={BIG} c={C.white} anchor="middle" ls={5} a={ko(t, a(19, "third") - 0.1)} glow>LAYER 3 · THE SHAPE</T>
+        {/* the checklist: two layers checked, the third nobody worried about */}
+        <g opacity={win(t, a(19) - 0.2, tSol - 0.3, 0.3)}>
+          {["LAYER 1 · WIDTH", "LAYER 2 · DEPTH", "LAYER 3 · SHAPE"].map((s, i) => (
+            <g key={s} opacity={ko(t, a(19) + i * 0.3, 0.3)}>
+              <T x={560} y={450 + i * 120} s={60} f={BIG} c={i < 2 ? C.line : C.white} ls={4}>{s}</T>
+              {i < 2 && <T x={1360} y={450 + i * 120} s={60} f={BIG} c={C.green} anchor="end" ls={4}>CHECKED ✓</T>}
+            </g>
+          ))}
+          <T x={1360} y={690} s={60} f={BIG} c={C.pink} anchor="end" ls={4} a={ko(t, a(19, "nobody") - 0.1)}>NOBODY WORRIED</T>
+        </g>
         <g opacity={trussA}>
           <Panel x={L.x} y={L.y} w={L.w} h={L.h} title="OPEN TRUSS · SECTION" />
           <rect x={lc - 195} y={418} width={390} height={12} fill={C.white} />
