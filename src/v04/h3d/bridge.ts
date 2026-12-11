@@ -744,7 +744,7 @@ export const buildBridge = (o: BridgeOpt = {}): Built => {
           const piece = main.find((k) => x >= k.x0 && x <= k.x1 && t >= k.rel);
           const def = piece ? piece.frozen![Math.min(piece.frozen!.length - 1, Math.max(0, Math.round(((x - piece.x0) / (piece.x1 - piece.x0)) * (piece.xs.length - 1))))] : deformAt(c, x, t, d);
           mapSec(x, zc, 0.9, def, pA); pA.y += sideSag(x, F);
-          e.set(def.th, side ? 0 : Math.PI, 0); q.setFromEuler(e);
+          e.set(-def.th, side ? 0 : Math.PI, 0); q.setFromEuler(e); // the deck rolls by Rx(-th) (see mapSec)
           sc.set(1, 1, 1);
           if (piece) { // ride along with the falling piece
             pA.applyMatrix4(piece.M); qa.setFromRotationMatrix(piece.M); q.premultiply(qa);
@@ -763,7 +763,7 @@ export const buildBridge = (o: BridgeOpt = {}): Built => {
         const dd = deformAt(c, x + 2, t, { w: 0, th: 0 });
         const slide = r.v === 0 && !r.tip ? -c.slide * Math.sin(def.th * 2.2) : 0;
         mapSec(x, r.z + slide, 0.02, def, pA);
-        e.set(def.th, r.dir < 0 ? Math.PI : 0, 0, "XYZ"); q.setFromEuler(e);
+        e.set(-def.th, r.dir < 0 ? Math.PI : 0, 0, "XYZ"); q.setFromEuler(e); // roll with the road (mapSec rolls by Rx(-th))
         qa.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dd.w - def.w, 2) * r.dir); q.multiply(qa);
         if (r.tip) { const tu = c.tipAt < -1e8 ? 1 : ease(clamp((t - c.tipAt) / 0.9)); qa.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 * 0.98 * tu); q.multiply(qa); pA.y += 1.1 * tu; }
         r.g.position.copy(pA); r.g.quaternion.copy(q);
