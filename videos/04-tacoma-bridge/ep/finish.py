@@ -20,7 +20,10 @@ for n in CH:
     parts.append(x.astype(np.float32))
     print(f"S{n}: {fr} frames, audio {len(x) / sr:.3f} s")
 open(f"{O}/list.txt", "w").write("".join(f"file 's{n}.mp4'\n" for n in CH))
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{O}/list.txt", "-c", "copy", f"{O}/silent.mp4"], check=True)
+# the chapters can come from different encoders (re-spliced ones by refix.py), so join with the concat filter, not a stream copy
+ins = sum((["-i", f"{O}/s{n}.mp4"] for n in CH), [])
+subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", "".join(f"[{n}:v]" for n in CH) + f"concat=n={len(CH)}:v=1:a=0[v]", "-map", "[v]",
+                "-r", "30", "-c:v", "libx264", "-crf", "13", "-preset", "medium", "-pix_fmt", "yuv420p", f"{O}/silent.mp4"], check=True)
 mix = np.concatenate(parts)
 wavfile.write(f"{O}/mix-raw.wav", sr, mix)
 I = dsp.integrated(mix.T)
