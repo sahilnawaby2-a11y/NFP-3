@@ -7,6 +7,12 @@
 - Why This Bridge Twisted Itself Apart (Tacoma Narrows, 1940)
 - The Cheapest Bridge in America Lasted 4 Months
 
+## Thumbnail
+- Main: `toonprint-002-thumbnail-a.jpg` (JUST WIND. · 40 MPH)
+- A/B test: `toonprint-002-thumbnail-b.jpg` (4 MONTHS OLD. · NOV 7, 1940)
+- Made in code: `V04-Thumb` / `V04-Thumb-B` (`src/v04/ep/Thumb.tsx`, storm light = mood 2)
+- Publish: Saturday 11:00 AM EST (19:30 Tehran)
+
 ## Chapters (paste into the description)
 ```
 0:00 The bridge that danced

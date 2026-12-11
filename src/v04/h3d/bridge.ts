@@ -47,6 +47,8 @@ type Mood = { sky: [string, string, string]; sun: string; sunI: number; dir: [nu
 export const MOODS: Mood[] = [
   { sky: ["#41618a", "#8eabc7", "#dde2e1"], sun: "#ffdfb0", sunI: 3.7, dir: [0.47, 0.34, -0.81], hemi: ["#b9cce0", "#39432f"], hemiI: 0.3, env: 0.55, rim: "#dce9ff", rimI: 0.45, fogNear: 650, fogFar: 12500, exposure: 1.0, lamps: 0 },
   { sky: ["#1f2254", "#77508e", "#f4a67c"], sun: "#ff9a5c", sunI: 2.9, dir: [-0.84, 0.15, 0.52], hemi: ["#8a7fc7", "#2b2131"], hemiI: 0.35, env: 0.6, rim: "#ffbf95", rimI: 0.55, fogNear: 700, fogFar: 7000, exposure: 1.0, lamps: 1 },
+  // storm = the thumbnail's 7 Nov morning: the same low sun under a dark, heavy sky (more contrast for text on top)
+  { sky: ["#141d36", "#3b5272", "#a7b5bf"], sun: "#ffe4be", sunI: 3.4, dir: [0.5, 0.42, 0.75], hemi: ["#8ea3bd", "#262c24"], hemiI: 0.26, env: 0.42, rim: "#cfe0ff", rimI: 0.6, fogNear: 450, fogFar: 9000, exposure: 1.0, lamps: 0 },
 ];
 const skyMat = (md: Mood, sd: THREE.Vector3) => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
@@ -84,7 +86,7 @@ export type Cue = {
   slide: number; // car slide amplitude (m) for the Nov 7 car
   windX: number; // centre station of the close streaks
   hero: number; // index of the car that gets a cabin interior (POV shots), -1 none
-  mood: number; // 0 day (7 Nov morning), 1 dusk (summer evening: lamps and headlights on)
+  mood: number; // 0 day (7 Nov morning), 1 dusk (summer evening: lamps and headlights on), 2 storm (thumbnail)
   cut: number; // section cut: bridge parts with x < cut are cut away (1e9 = none), a pink cap shows the deck section
   camDeck: number; // 1: the camera is bolted to the deck at its own station (the horizon rolls)
   tipAt: number; // the delivery truck tips over at this time (-1e9: already on its side)

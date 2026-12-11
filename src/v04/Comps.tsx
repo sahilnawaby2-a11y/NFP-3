@@ -4,6 +4,7 @@ import { Composition } from "remotion";
 import { BridgeStills, BridgeShot, BridgeReel, ReelShot, reelFrames } from "./h3d/Bridge3D";
 import { DY, HALF } from "./h3d/bridge";
 import { Ep2Comps } from "./ep/Comps";
+import { THUMB_BG, THUMB_SHOT, ThumbArt } from "./ep/Thumb";
 
 const T1 = 6.25; // a twist peak (0.2 Hz: peaks at 1.25 + 5k s), after the 4 s ease-in
 const TW = { tw0: 0, twA: 0.55, twGrow: 0 };
@@ -48,6 +49,9 @@ export const V04Comps: React.FC = () => (
   <>
     <Composition id="V04-Reel" component={BridgeReel} durationInFrames={reelFrames(REEL, 30)} fps={30} width={1280} height={720} defaultProps={{ shots: REEL }} />
     <Ep2Comps />
+    <Composition id="V04-ThumbBG" component={BridgeStills} durationInFrames={THUMB_BG.length} fps={30} width={1920} height={1080} defaultProps={{ shots: THUMB_BG }} />
+    <Composition id="V04-Thumb" component={ThumbArt} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ shot: THUMB_SHOT }} />
+    <Composition id="V04-Thumb-B" component={ThumbArt} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ shot: THUMB_SHOT, hook: ["4 MONTHS", "OLD."], s1: 200, stamp: "NOV 7, 1940" }} />
     <Composition id="V04-BridgeStills" component={BridgeStills} durationInFrames={TEST_SHOTS.length} fps={30} width={1920} height={1080} defaultProps={{ shots: TEST_SHOTS }} />
   </>
 );
