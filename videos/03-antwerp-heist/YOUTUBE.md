@@ -32,6 +32,7 @@ All visuals are drawn and animated (no real people are shown). Music and sound d
 - Voice: Fish Audio TTS
 
 ## Thumbnail
+- **FINAL (upload this):** `toonprint-001-thumbnail-final.jpg`: the user's own edit of A (uploads/thumb-001-user-edit.png) plus a small tag bottom-left: "A TRUE STORY · FULLY ANIMATED". 1672×941, 0.6 MB.
 - **A (use this):** `toonprint-001-thumbnail-a.jpg`: outside the bank at night. The guard yells with his torch on the crew: two in red climbing ropes up the facade, one caught on the street with his hands up. Hook "$100M" + stamp "NO ALARM".
 - **B (for Test & Compare):** `toonprint-001-thumbnail-b.jpg`: the same scene, the guard in shock. Hook "0 ALARMS" + stamp "10 LAYERS".
 - Made in code (no AI image): `V03-Thumb-Bank` / `V03-Thumb-Bank2` (src/v03/ep/Thumb1.tsx, set in src/v03/h3d/thumbScene.ts). Layout after the user's two reference thumbnails (uploads/thumb-ref-1.jpg, -2.jpg); our own mask, not the Money Heist mask.
