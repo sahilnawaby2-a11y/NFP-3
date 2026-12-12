@@ -6,6 +6,7 @@
 - Wordmark: "TOON" is solid cream with an ink outline, a pink drop shadow and bouncy rotated letters. "PRINT" is an outlined blueprint drawing with construction and dimension lines. Code: `src/v03/brand/Brand.tsx` (`Wordmark`).
 - Tagline: "HEISTS · DISASTERS · CRIMES" / "DRAWN LAYER BY LAYER".
 - Channel art: `Brand-Banner` (2560×1440) and `Brand-Avatar` (800×800), delivered to `videos/toonprint-*`.
+- Channel keywords (YouTube Studio → Settings → Channel; given 2026-12-12, written without vidIQ data because its credits ran out): Toonprint, animated documentary, heist explained, famous heists, biggest heists in history, true crime animated, true story animated, disasters explained, engineering disasters, engineering failures, history explained, animated history, crime documentary, bank heist, diamond heist, how they did it, cartoon documentary, animated explainer, real stories, history documentary
 - Palette: blueprint navy (`B.bg0`/`B.bg1`), line `#b8c2ff`, accent pink `#ff3d9a`. Fonts: Bebas Neue, Chakra Petch and IBM Plex Mono.
 
 ## Format
