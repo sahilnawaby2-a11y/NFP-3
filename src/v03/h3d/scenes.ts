@@ -341,7 +341,7 @@ const buildGuard = (o: SceneOpt = {}): Built => {
         if (ft > 0.75) cup.position.y = 0.06;
         cup.rotation.set(Math.min(ft, 0.75) * 9, 0, ft > 0.75 ? Math.PI / 2 : Math.min(ft, 0.75) * 6);
       }
-      return camAt(keys, t, 0.012, 5);
+      return o.cue?.ownCam ? c : camAt(keys, t, 0.012, 5); // ownCam: the thumbnail's camera (the episode keeps its keys)
     },
   };
 };

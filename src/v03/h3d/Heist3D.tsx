@@ -6,9 +6,10 @@ import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame,
 import * as THREE from "three";
 import { BUILD, SceneId, SceneOpt } from "./scenes";
 import { BUILD2, SceneId2 } from "./scenes2";
+import { buildBankNight, buildVaultNight } from "./thumbScene";
 
-export type AnyScene = SceneId | SceneId2;
-const ALL: Record<AnyScene, (o?: SceneOpt) => ReturnType<(typeof BUILD)["street"]>> = { ...BUILD, ...BUILD2 };
+export type AnyScene = SceneId | SceneId2 | "vaultnight" | "banknight";
+const ALL: Record<AnyScene, (o?: SceneOpt) => ReturnType<(typeof BUILD)["street"]>> = { ...BUILD, ...BUILD2, vaultnight: buildVaultNight, banknight: buildBankNight };
 
 const World: React.FC<{ id: AnyScene; t: number; opt?: SceneOpt }> = ({ id, t, opt }) => {
   const { gl, camera } = useThree();

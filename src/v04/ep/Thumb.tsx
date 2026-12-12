@@ -18,7 +18,7 @@ export const THUMB_SHOT: BridgeShot = { t: T, opt: { cue: { ...NOV, mood: 2 }, c
 export const THUMB_BG: BridgeShot[] = [THUMB_SHOT];
 
 /** big hook text: cream letters, a navy outline and a pink offset (the TOON letters of the wordmark) */
-const Hook: React.FC<{ x: number; y: number; s: number; children: string }> = ({ x, y, s, children }) => (
+export const Hook: React.FC<{ x: number; y: number; s: number; children: string }> = ({ x, y, s, children }) => (
   <g>
     <text x={x + s * 0.035} y={y + s * 0.04} textAnchor="end" fontFamily={BIG} fontSize={s} fill={C.pink} letterSpacing={s * 0.02} stroke="#141d36" strokeWidth={s * 0.06} paintOrder="stroke" strokeLinejoin="round">{children}</text>
     <text x={x} y={y} textAnchor="end" fontFamily={BIG} fontSize={s} fill="#fff7e8" letterSpacing={s * 0.02} stroke="#141d36" strokeWidth={s * 0.06} paintOrder="stroke" strokeLinejoin="round">{children}</text>

@@ -300,6 +300,13 @@ const buildBoxes = (o: SceneOpt = {}): Built => {
   const order = doors.map((_, i) => i).sort((a, b) => Math.hypot((a % cols) - 6, Math.floor(a / cols) - 2.5) + hash(a) * 1.2 - (Math.hypot((b % cols) - 6, Math.floor(b / cols) - 2.5) + hash(b) * 1.2));
   // loose diamonds on the floor
   for (let i = 0; i < 10; i++) { const d = diamond(); d.position.set((hash(i * 23) - 0.5) * 3, 0.05, -1.6 + hash(i * 29) * 1.2); d.rotation.set(0.3, hash(i) * 3, 0); S.add(d); }
+  // thumbnail only (cue gems > 0): bigger stones spilled in front of the crew; the episode never sets it
+  for (let i = 0; i < cueOf(o, "gems", 0); i++) {
+    const k = cueOf(o, "gemS", 2.2) * (0.75 + hash(i * 31) * 0.5), x = -0.4 + hash(i * 37) * 2.6, z = cueOf(o, "gemZ", -1.05) + hash(i * 41) * 0.75;
+    const d = diamond(i % 3 ? "#6fdcff" : "#c8f6ff"); d.scale.multiplyScalar(k);
+    d.position.set(x, 0.06 * k, z); d.rotation.set(0.35, hash(i * 43) * 3, 0.2); S.add(d);
+    S.add(place(glow(i % 2 ? "#8fe6ff" : "#ffffff", 0.26 * k, 0.4), [x, 0.07 * k, z + 0.04]));
+  }
   const thief = new Card2D(THIEF2, S, 4, 2000, "#ffffff");
   const buddy = new Card2D(THIEF2B, S, 7, 1800, "#ffffff");
   const keys = o.keys ?? [[0, [0, 1.5, 3.5], [0, 1.3, -2], 40]];

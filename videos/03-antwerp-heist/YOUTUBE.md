@@ -30,3 +30,9 @@ All visuals are drawn and animated (no real people are shown). Music and sound d
 - Music: code-made (videos/03-antwerp-heist/music, ep/audio.py), no licence needed
 - SFX: the kit's sfx-lib (made with code, plus Kenney CC0)
 - Voice: Fish Audio TTS
+
+## Thumbnail
+- **A (use this):** `toonprint-001-thumbnail-a.jpg`: outside the bank at night. The guard yells with his torch on the crew: two in red climbing ropes up the facade, one caught on the street with his hands up. Hook "$100M" + stamp "NO ALARM".
+- **B (for Test & Compare):** `toonprint-001-thumbnail-b.jpg`: the same scene, the guard in shock. Hook "0 ALARMS" + stamp "10 LAYERS".
+- Made in code (no AI image): `V03-Thumb-Bank` / `V03-Thumb-Bank2` (src/v03/ep/Thumb1.tsx, set in src/v03/h3d/thumbScene.ts). Layout after the user's two reference thumbnails (uploads/thumb-ref-1.jpg, -2.jpg); our own mask, not the Money Heist mask.
+- The scene is a dramatization for the thumbnail (in 2003 nobody was caught on the night; the vault was found open on Monday).
