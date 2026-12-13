@@ -25,6 +25,8 @@ import { Heist3DStills, H3D_STILLS } from "./v03/h3d/Heist3D";
 import { EpComps } from "./v03/ep/Comps";
 import { BrandComps } from "./v03/brand/Brand";
 import { V04Comps } from "./v04/Comps";
+import { V05 } from "./v05/Video";
+import { FRAMES as V05_FRAMES, LOOK as V05_LOOK } from "./v05/script";
 import { FPS as V01_FPS, TOTAL_FRAMES as V01_FRAMES } from "./v01/timing";
 
 // Every video = one <Composition>. The style demos below are the reference films / starter templates (see STYLES.md).
@@ -84,6 +86,9 @@ import { V02, V02Look, V02_FRAMES, V02_LOOK } from "./v02/Video"; <V01 /> */}
       <EpComps />
       <BrandComps />
       <V04Comps />
+      <Composition id="V05-ClaudeTutorial" component={V05} durationInFrames={V05_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="V05-ClaudeTutorial-Silent" component={V05} defaultProps={{ silent: true }} durationInFrames={V05_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="V05-ClaudeTutorial-Look" component={V05} defaultProps={{ times: V05_LOOK }} durationInFrames={V05_LOOK.length} fps={30} width={1080} height={1920} />
       <Composition id="V03-3D-Stills" component={Heist3DStills} durationInFrames={H3D_STILLS.length} fps={30} width={1920} height={1080} />
       <Composition id="V01-Farkhunda-Silent" component={V01} defaultProps={{ silent: true }} durationInFrames={V01_FRAMES} fps={V01_FPS} width={1080} height={1920} />
     </>
