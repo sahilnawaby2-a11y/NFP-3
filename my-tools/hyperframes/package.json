@@ -1,0 +1,8 @@
+{
+  "name": "nfp-hyperframes",
+  "private": true,
+  "description": "HyperFrames CLI, isolated from the Remotion kit. Setup: bash my-tools/hyperframes-setup.sh",
+  "dependencies": {
+    "hyperframes": "0.10.41"
+  }
+}
