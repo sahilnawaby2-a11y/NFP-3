@@ -14,7 +14,7 @@
 - Main: `toonprint-002-thumbnail-a.jpg` (JUST WIND. · 40 MPH)
 - A/B test: `toonprint-002-thumbnail-b.jpg` (4 MONTHS OLD. · NOV 7, 1940)
 - Made in code: `V04-Thumb` / `V04-Thumb-B` (`src/v04/ep/Thumb.tsx`, storm light = mood 2)
-- Publish: Saturday 11:00 AM EST (19:30 Tehran)
+- Published via vidIQ: https://www.youtube.com/watch?v=IYf0-CG1gmc (scheduled 2026-12-16 23:30 Tehran, thumbnail A)
 
 ## Chapters (paste into the description)
 ```
